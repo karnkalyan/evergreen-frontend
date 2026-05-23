@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
@@ -18,18 +18,32 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
   const quillRef = useRef<ReactQuill>(null);
   const lastSyncedValue = useRef('');
 
-  const defaultModules = {
-    toolbar: [
-      [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
-      ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-      [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
-      ['link', 'image', 'video'],
-      [{ 'color': [] }, { 'background': [] }],
-      [{ 'font': [] }],
-      [{ 'align': [] }],
-      ['clean']
-    ],
-  };
+  const defaultModules = useMemo(() => ({
+    toolbar: {
+      container: [
+        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+        ['bold', 'italic', 'underline', 'strike', 'blockquote'],
+        [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
+        ['link', 'image', 'video'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'font': [] }],
+        [{ 'align': [] }],
+        ['clean']
+      ],
+      handlers: {
+        header: function(this: any, value: string | number | false) {
+          const scrollX = window.scrollX;
+          const scrollY = window.scrollY;
+
+          this.quill.format('header', value || false);
+
+          const restoreScroll = () => window.scrollTo({ left: scrollX, top: scrollY, behavior: 'auto' });
+          requestAnimationFrame(restoreScroll);
+          window.setTimeout(restoreScroll, 0);
+        }
+      }
+    }
+  }), []);
 
   useEffect(() => {
     const editor = quillRef.current?.getEditor();

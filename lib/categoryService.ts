@@ -136,14 +136,18 @@ export const publicCategoryService = {
       // Handle different response structures
       if (response.success && response.data) {
         if (Array.isArray(response.data)) {
-          return response.data.map((cat: Category) => ({
+          return response.data
+            .filter((cat: Category) => (cat._count?.products ?? cat.productCount ?? 0) > 0)
+            .map((cat: Category) => ({
             ...cat,
             catLogo: cat.catLogo ? getImageUrl(cat.catLogo) : undefined,
             image: cat.image ? getImageUrl(cat.image) : undefined,
             banner: cat.banner ? getImageUrl(cat.banner) : undefined
           }));
         } else if (response.data.categories && Array.isArray(response.data.categories)) {
-          return response.data.categories.map((cat: Category) => ({
+          return response.data.categories
+            .filter((cat: Category) => (cat._count?.products ?? cat.productCount ?? 0) > 0)
+            .map((cat: Category) => ({
             ...cat,
             catLogo: cat.catLogo ? getImageUrl(cat.catLogo) : undefined,
             image: cat.image ? getImageUrl(cat.image) : undefined,

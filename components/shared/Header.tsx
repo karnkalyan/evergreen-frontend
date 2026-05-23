@@ -269,7 +269,7 @@ const Header: React.FC = () => {
                 const categoriesData = await publicCategoryService.getCategories();
                 console.log('📁 Categories fetched:', categoriesData);
                 
-                setCategories(categoriesData);
+                setCategories(categoriesData.filter(category => (category._count?.products ?? category.productCount ?? 0) > 0));
             } catch (error) {
                 console.error('❌ Error fetching categories:', error);
                 // Categories will remain empty array if fetch fails

@@ -28,6 +28,7 @@ const AdminNavbar: React.FC = () => {
     const [isProfileOpen, setProfileOpen] = useState(false);
     const [isNotificationsOpen, setNotificationsOpen] = useState(false);
     const [isMessagesOpen, setMessagesOpen] = useState(false);
+    const [profileImageFailed, setProfileImageFailed] = useState(false);
 
     const profileRef = useClickOutside(() => setProfileOpen(false));
     const notificationsRef = useClickOutside(() => setNotificationsOpen(false));
@@ -42,7 +43,7 @@ const AdminNavbar: React.FC = () => {
 
     // Construct profile picture URL
     const getProfilePictureUrl = () => {
-        if (!user?.profilePicture) return '/default-avatar.png';
+        if (!user?.profilePicture || profileImageFailed) return '';
         
         // If it's already a full URL, return as is
         if (user.profilePicture.startsWith('http')) {
@@ -62,6 +63,10 @@ const AdminNavbar: React.FC = () => {
 
     const fullName = getFullName();
     const profilePictureUrl = getProfilePictureUrl();
+    const initials = [user?.firstName, user?.lastName]
+        .filter(Boolean)
+        .map(name => String(name).charAt(0).toUpperCase())
+        .join('') || user?.email?.charAt(0).toUpperCase() || 'U';
 
     return (
         <header className="flex-shrink-0 bg-white border-b border-slate-200 shadow-sm">
@@ -159,15 +164,18 @@ const AdminNavbar: React.FC = () => {
                         >
                             <div className="flex items-center space-x-2">
                                 <div className="relative">
-                                    <img 
-                                        src={profilePictureUrl} 
-                                        alt={fullName} 
-                                        className="h-9 w-9 rounded-full object-cover border-2 border-slate-200"
-                                        onError={(e) => {
-                                            // Fallback if image fails to load
-                                            (e.target as HTMLImageElement).src = '/default-avatar.png';
-                                        }}
-                                    />
+                                    {profilePictureUrl ? (
+                                        <img 
+                                            src={profilePictureUrl} 
+                                            alt={fullName} 
+                                            className="h-9 w-9 rounded-full object-cover border-2 border-slate-200"
+                                            onError={() => setProfileImageFailed(true)}
+                                        />
+                                    ) : (
+                                        <div className="h-9 w-9 rounded-full border-2 border-slate-200 bg-primaryStart text-white flex items-center justify-center text-sm font-bold">
+                                            {initials}
+                                        </div>
+                                    )}
                                     <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-white"></div>
                                 </div>
                                 <div className="hidden sm:block text-left">

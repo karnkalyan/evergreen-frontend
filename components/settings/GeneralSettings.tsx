@@ -225,7 +225,8 @@ const GeneralSettings: React.FC = () => {
     sitemapUrl: '',
 
     // Appearance Settings with new structure
-    appearanceSettings: migrateAppearanceSettings({})
+    appearanceSettings: migrateAppearanceSettings({}),
+    checkoutMode: 'guest'
   });
 
   const tabs = [
@@ -320,7 +321,8 @@ const GeneralSettings: React.FC = () => {
           // Appearance Settings - migrate if needed
           appearanceSettings: settingsData.appearanceSettings 
             ? migrateAppearanceSettings(settingsData.appearanceSettings)
-            : prev.appearanceSettings
+            : prev.appearanceSettings,
+          checkoutMode: settingsData.checkoutMode || 'guest'
         }));
       }
     } catch (error) {
@@ -548,6 +550,22 @@ const GeneralSettings: React.FC = () => {
                 placeholder="medicine, healthcare, wellness, pharmacy"
               />
               <p className="text-xs text-slate-500 mt-1">Separate keywords with commas</p>
+            </div>
+
+            <div className="border border-slate-200 rounded-lg p-4 bg-slate-50">
+              <label className="block text-sm font-medium text-slate-700 mb-2">Checkout Mode</label>
+              <select
+                name="checkoutMode"
+                value={formData.checkoutMode || 'guest'}
+                onChange={handleInputChange}
+                className="w-full md:w-80 p-2 bg-white border border-slate-300 rounded-lg text-sm"
+              >
+                <option value="guest">Guest checkout by default</option>
+                <option value="login">Require login for checkout</option>
+              </select>
+              <p className="text-xs text-slate-500 mt-2">
+                Guest mode lets visitors place orders without logging in. Logged-in customers still place account-linked orders.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

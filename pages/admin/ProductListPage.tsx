@@ -10,6 +10,7 @@ import { productService } from '../../lib/productService';
 const ProductListPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchInput, setSearchInput] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +23,50 @@ const ProductListPage: React.FC = () => {
     hasPrevPage: false,
   });
   const ITEMS_PER_PAGE = 10;
+
+  // Function to get the first image. Empty means the UI should render text fallback.
+  const getFirstImage = (product: Product) => {
+    if (product.images && product.images.length > 0 && product.images[0].url) {
+      return product.images[0].url;
+    }
+    return '';
+  };
+
+  const ProductImage: React.FC<{ product: Product; imageCount: number }> = ({ product, imageCount }) => {
+    const [imageFailed, setImageFailed] = useState(false);
+    const firstImage = !imageFailed ? getFirstImage(product) : '';
+
+    return (
+      <div className="relative inline-block">
+        {firstImage ? (
+          <img
+            src={firstImage}
+            alt={product.name}
+            className="w-12 h-12 object-cover rounded-md bg-slate-100 shadow-sm border border-slate-200"
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="w-12 h-12 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-semibold text-slate-500 text-center leading-tight">
+            No image
+          </div>
+        )}
+        {imageCount > 1 && (
+          <div className="absolute -top-2 -right-2 bg-primaryEnd text-white text-xs w-6 h-6 rounded-full flex items-center justify-center shadow-md border border-white">
+            +{imageCount - 1}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setCurrentPage(1);
+      setSearchTerm(searchInput.trim());
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
   // Get currency symbol based on product's country
   const getCurrencySymbol = (countryCode: string) => {
@@ -137,15 +182,7 @@ const ProductListPage: React.FC = () => {
     { Header: 'Currency', accessor: (row: Product) => getCurrencySymbol(row.country || 'Global') }, // Added currency symbol for export
   ];
 
-  // Function to get the first image or placeholder
-  const getFirstImage = (product: Product) => {
-    if (product.images && product.images.length > 0 && product.images[0].url) {
-      return product.images[0].url;
-    }
-    return '/placeholder-image.png';
-  };
-
-  if (loading) {
+  if (loading && products.length === 0) {
     return (
       <div className="flex justify-center items-center h-64">
         <div className="text-lg">Loading products from admin API...</div>
@@ -172,7 +209,8 @@ const ProductListPage: React.FC = () => {
     <div>
       <TableControls
         title="Products (Admin)"
-        onSearch={setSearchTerm}
+        searchValue={searchInput}
+        onSearch={setSearchInput}
         exportData={filteredProducts}
         exportColumns={columnsForExport}
         actionButton={
@@ -181,6 +219,11 @@ const ProductListPage: React.FC = () => {
           </Link>
         }
       />
+      {loading && (
+        <div className="mb-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500">
+          Updating products...
+        </div>
+      )}
       
       <div className="bg-white rounded-xl shadow-soft-md overflow-hidden">
         <div className="overflow-x-auto">
@@ -207,7 +250,6 @@ const ProductListPage: React.FC = () => {
                 </tr>
               ) : (
                 paginatedProducts.map((product) => {
-                  const firstImage = getFirstImage(product);
                   const stock = product.variants?.[0]?.options?.reduce((total, option) => total + (option.stock || 0), 0) || 0;
                   const imageCount = product.images?.length || 0;
                   const productCountry = product.country || 'Global';
@@ -215,22 +257,7 @@ const ProductListPage: React.FC = () => {
                   return (
                     <tr key={product.id} className="border-b last:border-0 text-slate-700 hover:bg-slate-50/70">
                       <td className="p-4">
-                        <div className="relative inline-block">
-                          <img 
-                            src={firstImage} 
-                            alt={product.name} 
-                            className="w-12 h-12 object-cover rounded-md bg-slate-100 shadow-sm border border-slate-200"
-                            onError={(e) => {
-                              // Fallback if image fails to load
-                              (e.target as HTMLImageElement).src = '/placeholder-image.png';
-                            }}
-                          />
-                          {imageCount > 1 && (
-                            <div className="absolute -top-2 -right-2 bg-primaryEnd text-white text-xs w-6 h-6 rounded-full flex items-center justify-center shadow-md border border-white">
-                              +{imageCount - 1}
-                            </div>
-                          )}
-                        </div>
+                        <ProductImage product={product} imageCount={imageCount} />
                       </td>
                       <td className="p-4">
                         <div className="font-semibold text-slate-800 max-w-xs truncate">{product.name}</div>

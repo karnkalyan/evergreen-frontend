@@ -1,5 +1,5 @@
 // components/admin/UserProfilePage.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { 
     User, 
@@ -16,6 +16,7 @@ import {
 
 const UserProfilePage: React.FC = () => {
     const { user: currentUser } = useAuth();
+    const [profileImageFailed, setProfileImageFailed] = useState(false);
 
     const getFullName = () => {
         if (!currentUser) return '';
@@ -24,7 +25,7 @@ const UserProfilePage: React.FC = () => {
     };
 
     const getProfilePictureUrl = () => {
-        if (!currentUser?.profilePicture) return '/default-avatar.png';
+        if (!currentUser?.profilePicture || profileImageFailed) return '';
         
         if (currentUser.profilePicture.startsWith('http')) {
             return currentUser.profilePicture;
@@ -77,6 +78,10 @@ const UserProfilePage: React.FC = () => {
 
     const profilePictureUrl = getProfilePictureUrl();
     const fullName = getFullName();
+    const initials = [currentUser.firstName, currentUser.lastName]
+        .filter(Boolean)
+        .map(name => name.charAt(0).toUpperCase())
+        .join('') || currentUser.email?.charAt(0).toUpperCase() || 'U';
 
     return (
         <div className="space-y-8">
@@ -103,14 +108,18 @@ const UserProfilePage: React.FC = () => {
                     <div className="bg-white rounded-xl shadow-soft-md p-6 border border-slate-200">
                         <div className="text-center">
                             <div className="relative inline-block">
-                                <img
-                                    src={profilePictureUrl}
-                                    alt={fullName}
-                                    className="w-32 h-32 rounded-full object-cover border-4 border-slate-100 mx-auto"
-                                    onError={(e) => {
-                                        (e.target as HTMLImageElement).src = '/default-avatar.png';
-                                    }}
-                                />
+                                {profilePictureUrl ? (
+                                    <img
+                                        src={profilePictureUrl}
+                                        alt={fullName}
+                                        className="w-32 h-32 rounded-full object-cover border-4 border-slate-100 mx-auto"
+                                        onError={() => setProfileImageFailed(true)}
+                                    />
+                                ) : (
+                                    <div className="w-32 h-32 rounded-full border-4 border-slate-100 mx-auto bg-primaryStart text-white flex items-center justify-center text-4xl font-bold">
+                                        {initials}
+                                    </div>
+                                )}
                                 <div className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-2 border-white rounded-full"></div>
                             </div>
                             

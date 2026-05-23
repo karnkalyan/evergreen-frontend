@@ -67,20 +67,23 @@ const OrderItem: React.FC<{
   item: any, 
   currencySymbol: string 
 }> = ({ item, currencySymbol }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+
   // Get the first image URL - handle both product and productSnapshot
   const getImageUrl = () => {
+    if (imageFailed) return '';
+
     // Try product images first
     if (item.product?.images && item.product.images.length > 0) {
       const firstImage = item.product.images[0];
-      return typeof firstImage === 'string' ? firstImage : firstImage.url;
+      return typeof firstImage === 'string' ? firstImage : firstImage.url || '';
     }
     // Then try productSnapshot images
     if (item.productSnapshot?.images && item.productSnapshot.images.length > 0) {
       const firstImage = item.productSnapshot.images[0];
-      return typeof firstImage === 'string' ? firstImage : firstImage.url;
+      return typeof firstImage === 'string' ? firstImage : firstImage.url || '';
     }
-    // Fallback to placeholder
-    return '/placeholder-image.jpg';
+    return '';
   };
 
   // Get product name
@@ -141,14 +144,18 @@ const OrderItem: React.FC<{
 
   return (
     <div className="flex items-start space-x-4 py-4 border-b border-gray-200 last:border-b-0">
-      <img 
-        src={imageUrl} 
-        alt={productName}
-        className="w-20 h-20 object-cover rounded-lg bg-gray-100 flex-shrink-0"
-        onError={(e) => {
-          (e.target as HTMLImageElement).src = '/placeholder-image.jpg';
-        }}
-      />
+      {imageUrl ? (
+        <img 
+          src={imageUrl} 
+          alt={productName}
+          className="w-20 h-20 object-cover rounded-lg bg-gray-100 flex-shrink-0"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <div className="w-20 h-20 rounded-lg bg-slate-100 border border-slate-200 flex-shrink-0 flex items-center justify-center px-2 text-center text-xs font-semibold text-slate-500">
+          No image
+        </div>
+      )}
       <div className="flex-1 min-w-0">
         <h4 className="text-lg font-semibold text-gray-900">{productName}</h4>
         <div className="mt-2 space-y-1">

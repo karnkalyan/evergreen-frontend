@@ -382,7 +382,7 @@ export interface MedicationRequestStats {
 export interface Order {
   id: number;
   orderNumber: string;
-  userId: number;
+  userId?: number | null;
   status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded' | 'failed';
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded' | 'partially_refunded';
   paymentMethod: 'credit_card' | 'debit_card' | 'paypal' | 'stripe' | 'cash_on_delivery' | 'bank_transfer';
@@ -394,6 +394,7 @@ export interface Order {
   totalAmount: number;
   shippingAddress: {
     name: string;
+    country?: string;
     streetAddress: string;
     city: string;
     state: string;
@@ -401,6 +402,7 @@ export interface Order {
   };
   billingAddress: {
     name: string;
+    country?: string;
     streetAddress: string;
     city: string;
     state: string;
@@ -909,7 +911,7 @@ export interface OrderItemRequest {
 }
 
 export interface CreateOrderRequest {
-  userId: number;
+  userId?: number;
   paymentMethod: string;
   currency: string;
   
@@ -931,8 +933,11 @@ export interface CreateOrderRequest {
   
   contactEmail: string;
   contactPhone: string;
+  telegramUsername?: string;
+  orderNotes?: string;
   
   shippingMethod: string;
+  shippingOptionId?: number;
   
   subtotal: number;
   taxAmount: number;
@@ -1001,6 +1006,7 @@ export interface WebsiteSettings {
   metaTitle?: string;
   metaDescription?: string;
   metaImage?: string;
+  checkoutMode?: 'guest' | 'login';
   
   isActive: boolean;
   createdAt: string;
@@ -1169,6 +1175,7 @@ export interface WebsiteSettingsFormData {
   headerCtaLink?: string;
   headerNavigation?: NavigationItem[];
   appearanceSettings?: AppearanceSettings;
+  checkoutMode?: 'guest' | 'login';
 
   
   // Footer

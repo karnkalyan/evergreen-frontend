@@ -8,12 +8,13 @@ interface TableControlsProps {
     title: string;
     actionButton?: React.ReactNode;
     onSearch: (query: string) => void;
+    searchValue?: string;
     // For exports, we need the raw data and columns
     exportData: any[];
     exportColumns: { Header: string, accessor: string | ((row: any) => any) }[];
 }
 
-const TableControls: React.FC<TableControlsProps> = ({ title, actionButton, onSearch, exportData, exportColumns }) => {
+const TableControls: React.FC<TableControlsProps> = ({ title, actionButton, onSearch, searchValue, exportData, exportColumns }) => {
     const [isExportOpen, setIsExportOpen] = useState(false);
 
     const getRowValue = (row: any, accessor: string | ((row: any) => any)) => {
@@ -94,6 +95,7 @@ const TableControls: React.FC<TableControlsProps> = ({ title, actionButton, onSe
                 <input
                     type="text"
                     placeholder="Search table..."
+                    value={searchValue}
                     onChange={e => onSearch(e.target.value)}
                     className="w-full md:w-64 p-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-primaryStart focus:border-primaryStart"
                 />

@@ -49,6 +49,16 @@ const currencySymbols: { [key: string]: string } = {
   EUR: '€',
 };
 
+const getOrderCustomer = (order: Order) => {
+  const userName = order.user ? `${order.user.firstName || ''} ${order.user.lastName || ''}`.trim() : '';
+  const guestName = order.shippingAddress?.name || order.billingAddress?.name;
+
+  return {
+    name: userName || guestName || 'Guest Customer',
+    email: order.user?.email || order.contactEmail || ''
+  };
+};
+
 const OrderListPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,9 +118,8 @@ const OrderListPage: React.FC = () => {
     const lowercasedQuery = searchTerm.toLowerCase();
     return orders.filter(order =>
       order.orderNumber.toLowerCase().includes(lowercasedQuery) ||
-      (order.user?.firstName?.toLowerCase().includes(lowercasedQuery)) ||
-      (order.user?.lastName?.toLowerCase().includes(lowercasedQuery)) ||
-      (order.user?.email?.toLowerCase().includes(lowercasedQuery)) ||
+      getOrderCustomer(order).name.toLowerCase().includes(lowercasedQuery) ||
+      getOrderCustomer(order).email.toLowerCase().includes(lowercasedQuery) ||
       order.status.toLowerCase().includes(lowercasedQuery) ||
       order.paymentStatus.toLowerCase().includes(lowercasedQuery)
     );
@@ -136,8 +145,8 @@ const OrderListPage: React.FC = () => {
 
   const columnsForExport = [
     { Header: 'Order Number', accessor: 'orderNumber' },
-    { Header: 'Customer', accessor: (row: Order) => `${row.user?.firstName} ${row.user?.lastName}` },
-    { Header: 'Email', accessor: (row: Order) => row.user?.email },
+    { Header: 'Customer', accessor: (row: Order) => getOrderCustomer(row).name },
+    { Header: 'Email', accessor: (row: Order) => getOrderCustomer(row).email },
     { Header: 'Date', accessor: 'orderDate' },
     { Header: 'Status', accessor: 'status' },
     { Header: 'Payment Status', accessor: 'paymentStatus' },
@@ -200,9 +209,7 @@ const OrderListPage: React.FC = () => {
               ) : (
                 filteredOrders.map(order => {
                   const currencySymbol = currencySymbols[order.currency] || '$';
-                  const customerName = order.user ? 
-                    `${order.user.firstName} ${order.user.lastName}` : 
-                    'Unknown Customer';
+                  const customer = getOrderCustomer(order);
                   
                   return (
                     <tr key={order.id} className="border-b last:border-0 text-slate-700 hover:bg-slate-50/70">
@@ -216,8 +223,8 @@ const OrderListPage: React.FC = () => {
                       </td>
                       <td className="p-4">
                         <div>
-                          <div className="font-semibold">{customerName}</div>
-                          <div className="text-xs text-slate-500">{order.user?.email}</div>
+                          <div className="font-semibold">{customer.name}</div>
+                          <div className="text-xs text-slate-500">{customer.email}</div>
                         </div>
                       </td>
                       <td className="p-4">

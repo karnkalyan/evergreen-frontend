@@ -35,13 +35,25 @@ html {
 }
 
 .react-quill-wrapper .ql-toolbar {
-  position: sticky;
-  top: 72px;
+  position: sticky !important;
+  top: 72px !important;
   z-index: 30;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border-radius: 8px 8px 0 0;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  transform: none !important;
+  inset-inline: auto !important;
+}
+
+.react-quill-wrapper .ql-toolbar.ql-snow,
+.react-quill-wrapper .ql-toolbar .ql-formats,
+.react-quill-wrapper .ql-toolbar .ql-picker {
+  transform: none !important;
+}
+
+.react-quill-wrapper .ql-toolbar .ql-picker-options {
+  z-index: 40;
 }
 
 .react-quill-wrapper .ql-container {

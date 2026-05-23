@@ -739,9 +739,10 @@ const DashboardPage: React.FC = () => {
               </thead>
               <tbody>
                 {recentOrders.map(order => {
-                  const customerName = order.user ? 
+                  const customerName = (order as any).customerName || (order.user ? 
                     `${order.user.firstName} ${order.user.lastName}` : 
-                    'Unknown Customer';
+                    order.shippingAddress?.name || 'Guest Customer');
+                  const customerEmail = (order as any).contactEmail || order.user?.email || order.contactEmail;
                   
                   return (
                     <tr key={order.id} className="border-b last:border-0 text-slate-700 hover:bg-slate-50">
@@ -753,8 +754,8 @@ const DashboardPage: React.FC = () => {
                       <td className="p-3">
                         <div>
                           <div className="font-medium">{customerName}</div>
-                          {order.user?.email && (
-                            <div className="text-xs text-slate-500">{order.user.email}</div>
+                          {customerEmail && (
+                            <div className="text-xs text-slate-500">{customerEmail}</div>
                           )}
                         </div>
                       </td>
