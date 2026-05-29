@@ -73,6 +73,9 @@ export interface IntegrationSettings {
   
   // Admin Emails
   adminEmails?: string[]; // Array of email addresses for company notifications
+
+  // Homepage contact buttons
+  homepageWhatsappNumber?: string;
   
   // SMS Settings
   smsProvider?: string;

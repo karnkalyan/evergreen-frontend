@@ -21,6 +21,9 @@ const IntegrationsSettings: React.FC = () => {
         
         // Admin Emails
         adminEmails: [''],
+
+        // Homepage contact buttons
+        homepageWhatsappNumber: '+16622191702',
         
         // SMS Settings
         smsProvider: 'twilio',
@@ -70,6 +73,7 @@ const IntegrationsSettings: React.FC = () => {
                             ? settingsData.adminEmails 
                             : [settingsData.adminEmails].filter(Boolean))
                         : [''],
+                    homepageWhatsappNumber: settingsData.homepageWhatsappNumber || prev.homepageWhatsappNumber,
                     
                     // SMS Settings
                     smsProvider: settingsData.smsProvider || prev.smsProvider,
@@ -145,6 +149,8 @@ const IntegrationsSettings: React.FC = () => {
             return validEmails.length > 0;
         } else if (section === 'sms') {
             return !!(formData.smsAccountSid && formData.smsAuthToken && formData.smsFromNumber);
+        } else if (section === 'homepageContact') {
+            return !!formData.homepageWhatsappNumber.trim();
         } else if (section === 'payment') {
             return !!(formData.paymentPublicKey && formData.paymentSecretKey);
         } else if (section === 'recaptcha') {
@@ -197,6 +203,10 @@ const IntegrationsSettings: React.FC = () => {
                     smsAccountSid: formData.smsAccountSid,
                     smsAuthToken: formData.smsAuthToken,
                     smsFromNumber: formData.smsFromNumber
+                };
+            } else if (section === 'homepageContact') {
+                updateData = {
+                    homepageWhatsappNumber: formData.homepageWhatsappNumber.trim()
                 };
             } else if (section === 'payment') {
                 updateData = {
@@ -516,6 +526,38 @@ const IntegrationsSettings: React.FC = () => {
             </div>
 
             {/* Rest of the sections remain the same */}
+            {/* Homepage Contact */}
+            <div className="bg-white p-6 rounded-xl shadow-soft-md">
+                <h2 className="text-xl font-poppins font-bold text-slate-800 mb-4 border-b pb-2">
+                    Homepage Contact Button
+                </h2>
+                <form onSubmit={(e) => { e.preventDefault(); handleSaveSettings('homepageContact'); }} className="space-y-4 max-w-2xl">
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                            WhatsApp Number *
+                        </label>
+                        <input
+                            type="text"
+                            name="homepageWhatsappNumber"
+                            value={formData.homepageWhatsappNumber}
+                            onChange={handleInputChange}
+                            placeholder="+16622191702"
+                            className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm"
+                        />
+                        <p className="text-xs text-slate-500 mt-1">
+                            Include country code. This number is used by the floating WhatsApp button on the homepage.
+                        </p>
+                    </div>
+                    <Button
+                        type="submit"
+                        variant="secondary"
+                        disabled={saving}
+                    >
+                        {saving ? 'Saving...' : 'Save Homepage Contact'}
+                    </Button>
+                </form>
+            </div>
+
             {/* SMS Gateway */}
             <div className="bg-white p-6 rounded-xl shadow-soft-md">
                 <div className="flex justify-between items-center mb-4 border-b pb-2">

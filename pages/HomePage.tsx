@@ -27,6 +27,7 @@ import { publicCategoryService } from '../lib/categoryService';
 import { publicBrandService } from '../lib/brandService';
 import { publicAboutUsService, AboutUsData } from '../lib/aboutUsService';
 import { websiteSettingsService } from '../lib/websiteSettingsService';
+import { integrationsService } from '../lib/integrationsService';
 import {
     Shield,
     Truck,
@@ -71,6 +72,13 @@ const LUCIDE_ICONS: { [key: string]: React.ComponentType<any> } = {
     lock: Lock,
     users: Users,
     thumbsUp: ThumbsUp
+};
+
+const DEFAULT_HOMEPAGE_WHATSAPP_NUMBER = '+16622191702';
+
+const buildWhatsappUrl = (phoneNumber: string) => {
+    const normalizedNumber = (phoneNumber || DEFAULT_HOMEPAGE_WHATSAPP_NUMBER).replace(/[^\d]/g, '');
+    return `https://wa.me/${normalizedNumber}?text=Hello%20Evergreen%20Medicine`;
 };
 
 const SectionSkeleton: React.FC<{ title?: string }> = ({ title }) => (
@@ -309,6 +317,7 @@ const HomePage: React.FC = () => {
     const [aboutUsLoading, setAboutUsLoading] = useState(true);
 
     const [seoData, setSeoData] = useState<any>(null);
+    const [homepageWhatsappNumber, setHomepageWhatsappNumber] = useState(DEFAULT_HOMEPAGE_WHATSAPP_NUMBER);
 
     useEffect(() => {
         let alive = true;
@@ -317,11 +326,12 @@ const HomePage: React.FC = () => {
             try {
                 setContentLoading(true);
 
-                const [categories, brands, aboutUs, seo] = await Promise.all([
+                const [categories, brands, aboutUs, seo, publicIntegrations] = await Promise.all([
                     publicCategoryService.getCategories(),
                     publicBrandService.getBrands(),
                     publicAboutUsService.getAboutUs().catch(() => null),
-                    websiteSettingsService.getPageSeo('home').catch(() => null)
+                    websiteSettingsService.getPageSeo('home').catch(() => null),
+                    integrationsService.getPublicIntegrationSettings().catch(() => null)
                 ]);
 
                 if (!alive) return;
@@ -334,6 +344,7 @@ const HomePage: React.FC = () => {
 
                 setAboutUsData(aboutUs);
                 setSeoData(seo);
+                setHomepageWhatsappNumber(publicIntegrations?.homepageWhatsappNumber || DEFAULT_HOMEPAGE_WHATSAPP_NUMBER);
             } catch (error) {
                 console.error('Error fetching static homepage content:', error);
             } finally {
@@ -844,7 +855,7 @@ const HomePage: React.FC = () => {
             </div>
 
             <a
-                href="https://wa.me/+16622191702?text=Hello%20Evergreen%20Medicine"
+                href={buildWhatsappUrl(homepageWhatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="fixed bottom-24 right-6 bg-green-500 text-white rounded-full p-4 shadow-lg hover:bg-green-600 transform hover:scale-110 transition-all duration-300 z-50"

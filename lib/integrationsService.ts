@@ -1,8 +1,21 @@
 // integrationsService.ts
-import { apiRequest } from './api';
+import { apiRequest, publicApiRequest } from './api';
 import { IntegrationSettings, IntegrationTestResponse, IntegrationUpdateResponse } from '../types';
 
 export const integrationsService = {
+  getPublicIntegrationSettings: async (): Promise<Pick<IntegrationSettings, 'homepageWhatsappNumber'> | null> => {
+    try {
+      const response = await publicApiRequest('/integrations/public') as any;
+      if (response.success && response.data) {
+        return response.data;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching public integration settings:', error);
+      return null;
+    }
+  },
+
   // Get integration settings
   getIntegrationSettings: async (): Promise<IntegrationSettings | null> => {
     try {
