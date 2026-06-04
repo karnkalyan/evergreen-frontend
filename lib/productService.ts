@@ -312,12 +312,28 @@ export const productService = {
   parseArrayField
 };
 
-const buildPublicProductUrl = (endpoint: string, country?: Country | string) => {
+const buildPublicProductUrl = (endpoint: string, country?: Country | string, params?: Record<string, string | number | undefined>) => {
   const code = typeof country === 'string' ? country : country?.code;
-  if (code && code !== 'Global') {
-    const separator = endpoint.includes('?') ? '&' : '?';
-    return `${endpoint}${separator}country=${encodeURIComponent(code)}`;
+  const searchParams = new URLSearchParams();
+
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        searchParams.append(key, String(value));
+      }
+    });
   }
+
+  if (code && code !== 'Global') {
+    searchParams.append('country', code);
+  }
+
+  const queryString = searchParams.toString();
+  if (queryString) {
+    const separator = endpoint.includes('?') ? '&' : '?';
+    return `${endpoint}${separator}${queryString}`;
+  }
+
   return endpoint;
 };
 
@@ -351,10 +367,10 @@ export const publicProductService = {
       return [];
     }
   },
-  getFeaturedProducts: async (country?: Country | string): Promise<Product[]> => {
+  getFeaturedProducts: async (country?: Country | string, limit?: number): Promise<Product[]> => {
     try {
       // // console.log('Fetching featured products from public API...', country);
-      const response = await publicApiRequest(buildPublicProductUrl('/products/public/products/featured', country));
+      const response = await publicApiRequest(buildPublicProductUrl('/products/public/products/featured', country, { limit }));
       // // console.log('Featured products API response:', response);
 
       let products: any[] = [];
@@ -377,10 +393,10 @@ export const publicProductService = {
       return [];
     }
   },
-  getTrendingProducts: async (country?: Country | string): Promise<Product[]> => {
+  getTrendingProducts: async (country?: Country | string, limit?: number): Promise<Product[]> => {
     try {
       // // console.log('Fetching trending products from public API...', country);
-      const response = await publicApiRequest(buildPublicProductUrl('/products/public/products/trending', country));
+      const response = await publicApiRequest(buildPublicProductUrl('/products/public/products/trending', country, { limit }));
       // // console.log('Trending products API response:', response);
 
       let products: any[] = [];

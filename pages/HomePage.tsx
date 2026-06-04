@@ -302,6 +302,20 @@ const HomePage: React.FC = () => {
         [homepageSections]
     );
 
+    const homepageProductFetchLimit = useMemo(() => {
+        const collectCounts = (sections: HomepageSection[]): number[] => {
+            return sections.flatMap(section => {
+                const config = section.config || {};
+                const count = Number(config.productCount ?? section.productCount);
+                const childSections = Array.isArray(config.items) ? collectCounts(config.items) : [];
+                return [count, ...childSections];
+            });
+        };
+
+        const maxConfiguredCount = Math.max(20, ...collectCounts(sectionsToRender).filter(count => Number.isFinite(count) && count > 0));
+        return Math.min(100, maxConfiguredCount);
+    }, [sectionsToRender]);
+
     const [homeData, setHomeData] = useState<HomePageData>({
         products: [],
         featuredProducts: [],
@@ -371,8 +385,8 @@ const HomePage: React.FC = () => {
 
                 const [products, featuredProducts, trendingProducts] = await Promise.all([
                     publicProductService.getProducts(country),
-                    publicProductService.getFeaturedProducts(country),
-                    publicProductService.getTrendingProducts(country)
+                    publicProductService.getFeaturedProducts(country, homepageProductFetchLimit),
+                    publicProductService.getTrendingProducts(country, homepageProductFetchLimit)
                 ]);
 
                 if (!alive) return;
@@ -395,7 +409,7 @@ const HomePage: React.FC = () => {
         return () => {
             alive = false;
         };
-    }, [country]);
+    }, [country, homepageProductFetchLimit]);
 
     const getConfigNumber = (value: any, defaultValue: number) => {
         const parsed = Number(value);
