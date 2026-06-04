@@ -277,8 +277,9 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
                             <label>Products:</label>
                             <input 
                                 type="number" 
+                                min="1"
                                 value={getConfigValue(section, 'productCount', 8)}
-                                onChange={(e) => onConfigChange(sectionId, 'productCount', parseInt(e.target.value, 10))}
+                                onChange={(e) => onConfigChange(sectionId, 'productCount', Math.max(1, parseInt(e.target.value, 10) || 1))}
                                 className="w-20 p-2 bg-white border border-slate-300 rounded-md text-sm" 
                             />
                         </div>
@@ -701,7 +702,7 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
                 return (
                     <div className="flex items-center space-x-2 text-sm">
                         <label>Number of products to show:</label>
-                        <input type="number" value={getConfigValue(section, 'productCount', 4)} onChange={(e) => onConfigChange(sectionId, 'productCount', parseInt(e.target.value, 10))} className="w-20 p-2 bg-white border border-slate-300 rounded-md text-sm" />
+                        <input type="number" min="1" value={getConfigValue(section, 'productCount', 8)} onChange={(e) => onConfigChange(sectionId, 'productCount', Math.max(1, parseInt(e.target.value, 10) || 1))} className="w-20 p-2 bg-white border border-slate-300 rounded-md text-sm" />
                     </div>
                 );
 

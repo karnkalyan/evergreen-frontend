@@ -32,7 +32,7 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({ title, products, cate
             <div className="container mx-auto px-4">
                 <SectionTitle title={title} link={`/category/${categorySlug}`} />
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    {products.slice(0, 8).map((product, index) => (
+                    {products.map((product, index) => (
                         <ProductCard key={product.id} product={product} index={6 + index * 2} />
                     ))}
                 </div>

@@ -158,6 +158,24 @@ export interface Product {
   views: number;
   isFeatured?: boolean;
   isTrending?: boolean;
+  shortDescription?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
+  structuredData?: string;
+  seoKeywords?: string;
+  searchableText?: string;
+  altText?: string;
+  lastSeoUpdate?: string;
+  brand_id?: number;
+  category_id?: number;
+  country?: string;
+  min_order_quantity?: number;
+  max_order_quantity?: number;
+  weight?: number;
+  dimensions?: string;
+  isActive?: boolean;
   variants?: ProductVariant[];
 }
 

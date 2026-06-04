@@ -271,6 +271,92 @@ const ProductEditPage: React.FC = () => {
     return `${prefix}-${random}`;
   };
 
+  const stripHtml = (html: string): string => {
+    return html
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  const truncateText = (text: string, maxLength: number): string => {
+    if (text.length <= maxLength) return text;
+    const trimmed = text.slice(0, maxLength - 1);
+    const lastSpace = trimmed.lastIndexOf(' ');
+    return `${(lastSpace > 40 ? trimmed.slice(0, lastSpace) : trimmed).trim()}.`;
+  };
+
+  const uniqueTerms = (terms: Array<string | undefined | null>): string[] => {
+    const seen = new Set<string>();
+    return terms
+      .flatMap(term => (term || '').split(','))
+      .map(term => term.trim())
+      .filter(term => {
+        if (!term) return false;
+        const key = term.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  };
+
+  const handleGenerateSeo = () => {
+    const name = product.name || 'Product';
+    const selectedBrand = brands.find(brand => brand.id === product.brand_id) || product.brand;
+    const selectedCategory = categories.find(category => category.id === product.category_id) || product.category;
+    const plainDescription = stripHtml(description || product.description || '');
+    const shortDescription = product.shortDescription || plainDescription;
+    const brandName = selectedBrand?.name || '';
+    const categoryName = selectedCategory?.name || '';
+    const canonicalSlug = product.slug || generateSlug(name);
+    const keywords = uniqueTerms([
+      name,
+      brandName,
+      categoryName,
+      product.composition,
+      ...strengths,
+      ...forms,
+      ...tags,
+      ...symptoms,
+      `${name} online`,
+      `buy ${name} online`,
+      brandName ? `${brandName} ${name}` : undefined
+    ]).slice(0, 18);
+
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name,
+      sku: product.sku || undefined,
+      brand: brandName ? { '@type': 'Brand', name: brandName } : undefined,
+      category: categoryName || undefined,
+      description: truncateText(plainDescription || shortDescription || `${name} available at Evergreen Pharma.`, 500),
+      offers: {
+        '@type': 'Offer',
+        price: product.price || 0,
+        priceCurrency: 'USD',
+        availability: (product.stock || 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        url: `https://evergreenpharma.us/product/${canonicalSlug}`
+      }
+    };
+
+    setProduct(prev => ({
+      ...prev,
+      metaTitle: truncateText(`${name}${brandName ? ` | ${brandName}` : ''} | Evergreen Pharma`, 60),
+      metaDescription: truncateText(shortDescription || plainDescription || `Buy ${name} online from Evergreen Pharma.`, 160),
+      canonicalUrl: `https://evergreenpharma.us/product/${canonicalSlug}`,
+      seoKeywords: keywords.join(', '),
+      searchableText: uniqueTerms([name, shortDescription, plainDescription, product.composition, ...keywords]).join(' '),
+      altText: `${name}${brandName ? ` by ${brandName}` : ''} product image`,
+      ogImage: prev.ogImage || (Array.isArray(prev.images) && prev.images[0] && typeof prev.images[0] === 'object' ? (prev.images[0] as any).url : ''),
+      structuredData: JSON.stringify(structuredData, null, 2),
+      lastSeoUpdate: new Date().toISOString()
+    }));
+
+    toast.success('SEO content generated.');
+  };
+
   // Auto-generate SKU and slug when product name changes (only for new products)
   useEffect(() => {
     if (!isEditing && product.name) {
@@ -388,7 +474,20 @@ const ProductEditPage: React.FC = () => {
           images: product.images || [],
           rating: product.rating,
           reviews: product.reviews,
-          views: product.views
+          views: product.views,
+          metaTitle: product.metaTitle || '',
+          metaDescription: product.metaDescription || '',
+          canonicalUrl: product.canonicalUrl || '',
+          ogImage: product.ogImage || '',
+          structuredData: typeof product.structuredData === 'string'
+            ? product.structuredData
+            : product.structuredData
+              ? JSON.stringify(product.structuredData, null, 2)
+              : '',
+          seoKeywords: product.seoKeywords || '',
+          searchableText: product.searchableText || '',
+          altText: product.altText || '',
+          lastSeoUpdate: product.lastSeoUpdate || ''
         });
         
         setDescription(product.description || '');
@@ -450,6 +549,17 @@ const ProductEditPage: React.FC = () => {
     formData.append('max_order_quantity', (product.max_order_quantity || 10).toString());
     formData.append('weight', (product.weight || 0).toString());
     formData.append('dimensions', product.dimensions || '');
+    formData.append('metaTitle', product.metaTitle || '');
+    formData.append('metaDescription', product.metaDescription || '');
+    formData.append('canonicalUrl', product.canonicalUrl || '');
+    formData.append('ogImage', product.ogImage || '');
+    formData.append('structuredData', product.structuredData || '');
+    formData.append('seoKeywords', product.seoKeywords || '');
+    formData.append('searchableText', product.searchableText || '');
+    formData.append('altText', product.altText || '');
+    if (product.lastSeoUpdate) {
+      formData.append('lastSeoUpdate', product.lastSeoUpdate);
+    }
     
     if (product.brand_id) {
       formData.append('brand_id', product.brand_id.toString());
@@ -746,6 +856,111 @@ const ProductEditPage: React.FC = () => {
                   onChange={handleChange} 
                   className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm" 
                   placeholder="e.g., 10x5x2 cm"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* SEO Section */}
+          <div className="bg-white p-6 rounded-xl shadow-soft-md">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 border-b pb-2">
+              <div>
+                <h2 className="text-lg font-poppins font-bold text-slate-800">SEO & Meta Information</h2>
+                {product.lastSeoUpdate && (
+                  <p className="text-xs text-slate-500 mt-1">Last generated: {new Date(product.lastSeoUpdate).toLocaleString()}</p>
+                )}
+              </div>
+              <Button type="button" size="sm" variant="secondary" onClick={handleGenerateSeo}>
+                Generate SEO Content
+              </Button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Meta Title</label>
+                <input
+                  type="text"
+                  name="metaTitle"
+                  value={product.metaTitle || ''}
+                  onChange={handleChange}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm"
+                  placeholder="SEO title shown in search results"
+                />
+                <p className="text-xs text-slate-500 mt-1">{(product.metaTitle || '').length}/60 characters</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Meta Description</label>
+                <textarea
+                  name="metaDescription"
+                  value={product.metaDescription || ''}
+                  onChange={handleChange}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm h-24"
+                  placeholder="SEO description shown in search results"
+                />
+                <p className="text-xs text-slate-500 mt-1">{(product.metaDescription || '').length}/160 characters</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Canonical URL</label>
+                  <input
+                    type="url"
+                    name="canonicalUrl"
+                    value={product.canonicalUrl || ''}
+                    onChange={handleChange}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm"
+                    placeholder="https://evergreenpharma.us/product/product-slug"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Open Graph Image</label>
+                  <input
+                    type="text"
+                    name="ogImage"
+                    value={product.ogImage || ''}
+                    onChange={handleChange}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm"
+                    placeholder="Image URL for social sharing"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">SEO Keywords</label>
+                <textarea
+                  name="seoKeywords"
+                  value={product.seoKeywords || ''}
+                  onChange={handleChange}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm h-20"
+                  placeholder="Comma-separated SEO keywords"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Image Alt Text</label>
+                <input
+                  type="text"
+                  name="altText"
+                  value={product.altText || ''}
+                  onChange={handleChange}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm"
+                  placeholder="Accessible product image description"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Searchable Text</label>
+                <textarea
+                  name="searchableText"
+                  value={product.searchableText || ''}
+                  onChange={handleChange}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm h-24"
+                  placeholder="Extra search indexing text"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Structured Data JSON</label>
+                <textarea
+                  name="structuredData"
+                  value={product.structuredData || ''}
+                  onChange={handleChange}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-sm h-40 font-mono"
+                  placeholder='{"@context":"https://schema.org","@type":"Product"}'
                 />
               </div>
             </div>

@@ -397,8 +397,14 @@ const HomePage: React.FC = () => {
         };
     }, [country]);
 
+    const getConfigNumber = (value: any, defaultValue: number) => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultValue;
+    };
+
     const getProductsByCategory = (slug: string, count: number = 10) => {
-        return homeData.products.filter(p => p.category?.slug === slug).slice(0, count);
+        const normalizedCount = getConfigNumber(count, 10);
+        return homeData.products.filter(p => p.category?.slug === slug).slice(0, normalizedCount);
     };
 
     const renderSection = (section: HomepageSection, index: number, isNested: boolean = false) => {
@@ -430,10 +436,11 @@ const HomePage: React.FC = () => {
                     return <SectionSkeleton key={section.id} title={section.title} />;
                 }
 
+                const productCount = getConfigNumber(getConfig('productCount', 8), 8);
                 const featuredProducts =
                     homeData.featuredProducts.length > 0
-                        ? homeData.featuredProducts.slice(0, getConfig('productCount', 8))
-                        : homeData.products.filter(p => p.isFeatured).slice(0, getConfig('productCount', 8));
+                        ? homeData.featuredProducts.slice(0, productCount)
+                        : homeData.products.filter(p => p.isFeatured).slice(0, productCount);
 
                 return (
                     <section className={`${paddingClass} ${bgClass}`} key={section.id}>
@@ -457,7 +464,7 @@ const HomePage: React.FC = () => {
                 if (contentLoading) return <GridSkeleton key={section.id} />;
 
                 const start = (getConfig('categoryDisplayStart', 1)) - 1;
-                const count = getConfig('categoryDisplayCount', 18);
+                const count = getConfigNumber(getConfig('categoryDisplayCount', 18), 18);
                 const end = start + count;
                 const categoriesToShow = homeData.categories.slice(start, end);
 
