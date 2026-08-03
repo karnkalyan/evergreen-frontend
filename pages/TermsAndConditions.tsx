@@ -1,9 +1,18 @@
-// pages/TermsAndConditions.tsx
 import React, { useState, useEffect, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { 
-  FaGavel, FaShieldAlt, FaExclamationTriangle, FaEnvelope, 
-  FaGlobe, FaCheck, FaArrowRight, FaClock, FaHistory, FaLeaf 
-} from 'react-icons/fa';
+  Gavel as FaGavel, 
+  Shield as FaShieldAlt, 
+  AlertTriangle as FaExclamationTriangle, 
+  Mail as FaEnvelope, 
+  Globe as FaGlobe, 
+  Check as FaCheck, 
+  ArrowRight as FaArrowRight, 
+  Clock as FaClock, 
+  History as FaHistory, 
+  Leaf as FaLeaf 
+} from 'lucide-react';
 import Button from '../components/shared/Button';
 import { publicTermsAndConditionsService, TermsAndConditionsData } from '../lib/termsAndConditionsService';
 
@@ -102,6 +111,11 @@ const TermsAndConditionsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-emerald-100 selection:text-emerald-900">
+      <Helmet>
+        <title>Terms & Conditions | Evergreen Medicine</title>
+        <meta name="description" content="Read the terms and conditions for using Evergreen Medicine online pharmacy platform." />
+        <link rel="canonical" href={getCanonicalUrl('/terms-and-conditions')} />
+      </Helmet>
       
       {/* ================= HERO SECTION ================= */}
       <div className="relative bg-slate-900 pb-32 overflow-hidden">

@@ -1,55 +1,57 @@
-// components/AboutUsPage.tsx
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 // FIX 1: Import the new publicAboutUsService for public facing pages
 import { publicAboutUsService, AboutUsData } from '../lib/aboutUsService'; 
-// NOTE: We assume AboutUsData is also exported from '../lib/aboutUsService'
 
 const AboutUsPage: React.FC = () => {
-  const [aboutUsData, setAboutUsData] = useState<AboutUsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [aboutUsData, setAboutUsData] = useState<AboutUsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchAboutUsData = async () => {
-      try {
-        setLoading(true);
-        // FIX 2: Call the getAboutUs method from the publicAboutUsService
-        const data = await publicAboutUsService.getAboutUs();
-        setAboutUsData(data);
-      } catch (err) {
-        setError('Failed to load About Us content');
-        console.error('Error fetching public About Us:', err); // Updated console message
-      } finally {
-        setLoading(false);
-      }
-    };
+  useEffect(() => {
+    const fetchAboutUsData = async () => {
+      try {
+        setLoading(true);
+        const data = await publicAboutUsService.getAboutUs();
+        setAboutUsData(data);
+      } catch (err) {
+        setError('Failed to load About Us content');
+        console.error('Error fetching public About Us:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    fetchAboutUsData();
-  }, []);
+    fetchAboutUsData();
+  }, []);
 
-  // --- Loading and Error States ---
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
-  if (error || !aboutUsData) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-red-600">Error</h2>
-          <p className="text-gray-600">{error || 'About Us content not found'}</p>
-        </div>
-      </div>
-    );
-  }
-  // ---------------------------------
+  if (error || !aboutUsData) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-red-600">Error</h2>
+          <p className="text-gray-600">{error || 'About Us content not found'}</p>
+        </div>
+      </div>
+    );
+  }
 
-  return (
-    <div>
+  return (
+    <div>
+      <Helmet>
+        <title>{aboutUsData.title} | Evergreen Medicine</title>
+        <meta name="description" content={aboutUsData.subtitle || 'Learn more about Evergreen Medicine, our mission, vision, and healthcare commitment.'} />
+        <link rel="canonical" href={getCanonicalUrl('/about')} />
+      </Helmet>
       <section className="bg-primary-gradient text-white py-20">
         <div className="container mx-auto px-4 text-center" data-aos="fade-down">
           <h1 className="text-5xl font-serif font-bold">{aboutUsData.title}</h1>

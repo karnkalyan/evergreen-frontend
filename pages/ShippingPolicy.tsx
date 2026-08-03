@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { 
-  FaTruck, FaGlobe, FaClock, FaMapMarkedAlt, 
-  FaBoxOpen, FaExclamationTriangle, FaSearchLocation,
-  FaShieldAlt, FaInfoCircle
-} from 'react-icons/fa';
+  Truck as FaTruck, 
+  Globe as FaGlobe, 
+  Clock as FaClock, 
+  MapPin as FaMapMarkedAlt, 
+  Package as FaBoxOpen, 
+  AlertTriangle as FaExclamationTriangle, 
+  Search as FaSearchLocation, 
+  Shield as FaShieldAlt, 
+  Info as FaInfoCircle
+} from 'lucide-react';
 import Button from '../components/shared/Button';
 import { publicShippingPolicyService, ShippingPolicyData } from '../lib/shippingPolicyService';
 
@@ -35,6 +43,11 @@ const ShippingPolicyPage: React.FC = () => {
 
   return (
     <div className="bg-white">
+      <Helmet>
+        <title>Shipping Policy | Evergreen Medicine</title>
+        <meta name="description" content="Learn about order processing times, shipping rates, and delivery options at Evergreen Medicine." />
+        <link rel="canonical" href={getCanonicalUrl('/shipping-policy')} />
+      </Helmet>
       {/* HERO */}
       <section className="bg-slate-900 pt-32 pb-32 text-center relative">
         <div className="container mx-auto px-6 relative z-10">

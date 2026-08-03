@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { publicBlogService } from '../lib/blogService';
 import BlogCard from '../components/blog/BlogCard';
 import { toast } from 'react-hot-toast';
@@ -76,6 +78,11 @@ const BlogPage: React.FC = () => {
 
   return (
     <div>
+      <Helmet>
+        <title>Health & Wellness Blog | Evergreen Medicine</title>
+        <meta name="description" content="Read expert health advice, medical guides, and wellness tips on Evergreen Medicine blog." />
+        <link rel="canonical" href={getCanonicalUrl('/blog')} />
+      </Helmet>
       <section className="bg-slate-100 py-16">
         <div className="container mx-auto px-4 text-center" data-aos="fade-down">
           <h1 className="text-5xl font-serif font-bold text-slate-900">Health & Wellness Blog</h1>

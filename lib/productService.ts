@@ -419,10 +419,10 @@ export const publicProductService = {
       return [];
     }
   },
-  getProductBySlug: async (slug: string): Promise<Product | null> => {
+  getProductBySlug: async (slug: string, country?: Country | string): Promise<Product | null> => {
     try {
       // // console.log(`Fetching product by slug from public API: ${slug}`);
-      const productData = await publicApiRequest(`/products/public/products/slug/${slug}`);
+      const productData = await publicApiRequest(buildPublicProductUrl(`/products/public/products/slug/${slug}`, country));
       // // console.log('Product data received:', productData);
 
       if (!productData) {
@@ -486,23 +486,25 @@ export const publicProductService = {
 
   getRecommendedProducts: async (productId: number): Promise<Product[]> => {
     try {
-      const response = await api.get(`/products/${productId}/recommended`);
-      return response.data;
+      const response = await publicApiRequest(`/products/public/products/${productId}/recommended`);
+      const products = response?.data || response?.products || (Array.isArray(response) ? response : []);
+      return products.map(processProductImages);
     } catch (error) {
       console.error('Error fetching recommended products:', error);
-      throw error;
+      return [];
     }
   },
 
   getProductsByCategory: async (categoryId: number): Promise<Product[]> => {
     try {
-      const response = await api.get(`/products/category/${categoryId}`);
-      return response.data;
+      const response = await publicApiRequest(`/products/public/products/category/${categoryId}`);
+      const products = response?.data || response?.products || (Array.isArray(response) ? response : []);
+      return products.map(processProductImages);
     } catch (error) {
       console.error('Error fetching products by category:', error);
-      throw error;
+      return [];
     }
-  }
+  },
 };
 
 // NEW: Public category service for frontend using public routes

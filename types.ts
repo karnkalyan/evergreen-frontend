@@ -58,6 +58,27 @@ export interface ContactRequestStats {
   todayRequests: number;
 }
 
+export type ReviewStatus = 'APPROVED' | 'PENDING' | 'HIDDEN';
+
+export interface Review {
+  id: number;
+  productId: number;
+  name: string;
+  email: string;
+  rating: number;
+  message: string;
+  status: ReviewStatus;
+  isDeleted?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+  product?: {
+    id: number;
+    name: string;
+    slug: string;
+    images?: any;
+  };
+}
+
 // types.ts
 export interface IntegrationSettings {
   id: number;
@@ -715,6 +736,7 @@ export interface HomepageSection {
   enabled: boolean;
   orderIndex: number;
   parentId?: string;
+  config?: any;
   
   // Section-specific properties (will be stored in config in DB)
   categorySlug?: string;

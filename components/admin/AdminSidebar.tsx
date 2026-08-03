@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { 
   LayoutDashboard, Package, Layers, Tag, ShoppingCart, Users,
   Settings, LogOut, ChevronDown, ChevronLeft, ChevronRight,
-  Megaphone, FileText, PieChart, Shield, Globe
+  Megaphone, FileText, PieChart, Shield, Globe, Star
 } from 'lucide-react';
 
 // --- STYLES CONFIGURATION ---
@@ -322,6 +322,12 @@ const AdminSidebar: React.FC = () => {
                             to="/admin/brands" 
                             icon={<Tag />} 
                             label="Brands" 
+                            isCollapsed={isCollapsed}
+                        />
+                        <SidebarLink 
+                            to="/admin/reviews" 
+                            icon={<Star />} 
+                            label="Reviews" 
                             isCollapsed={isCollapsed}
                         />
 

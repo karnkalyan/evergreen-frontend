@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { publicBlogService } from '../lib/blogService';
 import { blogInteractionService } from '../lib/blogInteractionService';
 import BlogCard from '../components/blog/BlogCard';
@@ -209,7 +210,7 @@ const BlogDetailPage: React.FC = () => {
       <Helmet>
         <title>{post?.metaTitle || `${post?.title} | Health & Wellness Blog`}</title>
         <meta name="description" content={post?.metaDescription || post?.excerpt} />
-        {post?.canonicalUrl && <link rel="canonical" href={post.canonicalUrl} />}
+        <link rel="canonical" href={getCanonicalUrl(`/blog/${slug}`, post?.canonicalUrl)} />
         <meta property="og:title" content={post?.metaTitle || post?.title} />
         <meta property="og:description" content={post?.metaDescription || post?.excerpt} />
         <meta property="og:type" content="article" />

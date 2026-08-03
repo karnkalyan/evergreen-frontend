@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { Product, Category, Brand } from '../types';
 import { publicProductService } from '../lib/productService';
 import { publicCategoryService } from '../lib/categoryService';
@@ -398,7 +399,7 @@ const CategoryPage: React.FC = () => {
       <Helmet>
         <title>{seoData?.metaTitle || `${pageTitle} - Evergreen Medicine`}</title>
         <meta name="description" content={seoData?.metaDescription || `Shop ${pageTitle} at Evergreen Medicine. Find quality medicines and health products with fast delivery.`} />
-        {seoData?.canonicalUrl && <link rel="canonical" href={seoData.canonicalUrl} />}
+        <link rel="canonical" href={getCanonicalUrl(`/category/${slug || 'all'}`, seoData?.canonicalUrl)} />
         {seoData?.ogTitle && <meta property="og:title" content={seoData.ogTitle} />}
         {seoData?.ogDescription && <meta property="og:description" content={seoData.ogDescription} />}
         {seoData?.ogImage && <meta property="og:image" content={seoData.ogImage} />}

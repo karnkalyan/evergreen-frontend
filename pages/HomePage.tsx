@@ -1,6 +1,7 @@
 import React, { FC, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import ProductCard from '../components/products/ProductCard';
 import { MOCK_BLOG_POSTS, MOCK_HOMEPAGE_LAYOUT } from '../data/mockData';
 import Button from '../components/shared/Button';
@@ -761,7 +762,7 @@ const HomePage: React.FC = () => {
                 {/* Canonical */}
                 <link
                     rel="canonical"
-                    href={seoData?.canonicalUrl || window.location.href}
+                    href={getCanonicalUrl('/', seoData?.canonicalUrl)}
                 />
 
                 {/* Open Graph */}

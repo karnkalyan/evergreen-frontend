@@ -75,6 +75,7 @@ import ContactRequest from './pages/admin/ContactRequestPage.tsx';
 import AboutUsAdminPage from './components/admin/AboutUsAdminPage.tsx';
 import UserProfilePage from './components/admin/ProfilePage.tsx';
 import CountryAdminPage from './components/admin/CountryAdmin.tsx';
+import ReviewManagementPage from './pages/admin/reviews/ReviewManagementPage.tsx';
 import TermsAndConditionsPage from './pages/TermsAndConditions.tsx';
 import DisclaimerPage from './pages/Disclaimer.tsx';
 import RefundPolicyPage from './pages/RefundPolicyPage.tsx';
@@ -169,6 +170,7 @@ const App: React.FC = () => {
                 <Route path="about-us" element={<AboutUsAdminPage />} />
                 <Route path="profile" element={<UserProfilePage />} />
                 <Route path="country" element={<CountryAdminPage />} />
+                <Route path="reviews" element={<ReviewManagementPage />} />
               </Route>
               
               {/* --- Main Site Routes (Public and User Account) --- */}

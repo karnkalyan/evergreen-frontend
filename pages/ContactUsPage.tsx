@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import Button from '../components/shared/Button';
 import { ICONS } from '../constants';
 import { websiteSettingsService } from '../lib/websiteSettingsService';
@@ -200,6 +202,11 @@ const ContactUsPage: React.FC = () => {
 
   return (
     <div className="bg-white">
+      <Helmet>
+        <title>Contact Us | {siteTitle}</title>
+        <meta name="description" content={siteDescription} />
+        <link rel="canonical" href={getCanonicalUrl('/contact')} />
+      </Helmet>
       <section className="bg-slate-100 py-16">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-5xl font-serif font-bold text-slate-900">Get In Touch</h1>

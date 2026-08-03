@@ -1,11 +1,20 @@
-// pages/RefundPolicy.tsx
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { 
-  FaUndo, FaShieldAlt, FaCheck, FaBan, 
-  FaExclamationTriangle, FaCamera, FaClock, 
-  FaInfoCircle, FaPrescriptionBottleAlt, 
-  FaTruckLoading, FaFileInvoiceDollar, FaTimesCircle 
-} from 'react-icons/fa';
+  RotateCcw as FaUndo, 
+  Shield as FaShieldAlt, 
+  Check as FaCheck, 
+  Ban as FaBan, 
+  AlertTriangle as FaExclamationTriangle, 
+  Camera as FaCamera, 
+  Clock as FaClock, 
+  Info as FaInfoCircle, 
+  Pill as FaPrescriptionBottleAlt, 
+  Truck as FaTruckLoading, 
+  FileText as FaFileInvoiceDollar, 
+  XCircle as FaTimesCircle 
+} from 'lucide-react';
 import Button from '../components/shared/Button';
 import { 
   publicRefundPolicyService, 
@@ -52,6 +61,11 @@ const RefundPolicyPage: React.FC = () => {
 
   return (
     <div className="bg-white">
+      <Helmet>
+        <title>Refund & Return Policy | Evergreen Medicine</title>
+        <meta name="description" content="Read Evergreen Medicine's refund, cancellation, and product return policy." />
+        <link rel="canonical" href={getCanonicalUrl('/refund-policy')} />
+      </Helmet>
       {/* ================= HERO ================= */}
       <section className="bg-slate-900 pt-32 pb-32 text-center relative overflow-hidden">
         <div className="container mx-auto px-6 relative z-10">

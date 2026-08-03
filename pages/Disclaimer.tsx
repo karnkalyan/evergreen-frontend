@@ -1,10 +1,18 @@
-// pages/Disclaimer.tsx
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { 
-  FaExclamationTriangle, FaStethoscope, FaCapsules, 
-  FaShieldAlt, FaInfoCircle, FaEnvelope, FaHistory, 
-  FaUserMd, FaPhoneAlt, FaLeaf 
-} from 'react-icons/fa';
+  AlertTriangle as FaExclamationTriangle, 
+  Stethoscope as FaStethoscope, 
+  Pill as FaCapsules, 
+  Shield as FaShieldAlt, 
+  Info as FaInfoCircle, 
+  Mail as FaEnvelope, 
+  History as FaHistory, 
+  UserCheck as FaUserMd, 
+  Phone as FaPhoneAlt, 
+  Leaf as FaLeaf 
+} from 'lucide-react';
 import Button from '../components/shared/Button';
 import { publicDisclaimerService, DisclaimerData } from '../lib/disclaimerService';
 
@@ -57,6 +65,11 @@ const DisclaimerPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
+      <Helmet>
+        <title>Medical Disclaimer | Evergreen Medicine</title>
+        <meta name="description" content="Read the medical disclaimer and information policies for Evergreen Medicine." />
+        <link rel="canonical" href={getCanonicalUrl('/disclaimer')} />
+      </Helmet>
       
       {/* ================= HEADER SECTION (Asymmetric) ================= */}
       <section className="relative pt-24 pb-40 overflow-hidden bg-slate-900">

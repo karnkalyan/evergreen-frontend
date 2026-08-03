@@ -1,19 +1,20 @@
-// pages/Privacy.tsx
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { getCanonicalUrl } from '../lib/seoUtils';
 import { 
-  FaShieldAlt, 
-  FaUserLock, 
-  FaCookieBite, 
-  FaCheck, 
-  FaUserShield, 
-  FaFingerprint, 
-  FaDatabase, 
-  FaHistory, 
-  FaListUl, 
-  FaMicrochip, 
-  FaExclamationTriangle,
-  FaInfoCircle // Added this missing import to fix the ReferenceError
-} from 'react-icons/fa';
+  Shield as FaShieldAlt, 
+  Lock as FaUserLock, 
+  Cookie as FaCookieBite, 
+  Check as FaCheck, 
+  ShieldCheck as FaUserShield, 
+  Fingerprint as FaFingerprint, 
+  Database as FaDatabase, 
+  History as FaHistory, 
+  List as FaListUl, 
+  Cpu as FaMicrochip, 
+  AlertTriangle as FaExclamationTriangle,
+  Info as FaInfoCircle
+} from 'lucide-react';
 import Button from '../components/shared/Button';
 import { 
   publicPrivacyPolicyService, 
@@ -57,6 +58,11 @@ const PrivacyPolicyPage: React.FC = () => {
 
   return (
     <div className="bg-white">
+      <Helmet>
+        <title>Privacy Policy | Evergreen Medicine</title>
+        <meta name="description" content="Learn how Evergreen Medicine protects your personal health information and privacy." />
+        <link rel="canonical" href={getCanonicalUrl('/privacy-policy')} />
+      </Helmet>
       {/* ================= HERO ================= */}
       <section className="bg-slate-900 pt-32 pb-32 text-center relative overflow-hidden">
         <div className="container mx-auto px-6 relative z-10">
