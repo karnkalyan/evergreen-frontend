@@ -39,8 +39,14 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
     if (!editor) return;
 
     // Prevent Quill from auto-scrolling page/editor to top on formatting selection changes
-    if (editor.scroll && typeof editor.scroll.intoView === 'function') {
+    if (editor.scroll) {
       editor.scroll.intoView = () => {};
+    }
+    if (editor.selection) {
+      editor.selection.scrollIntoView = () => {};
+    }
+    if (editor.root) {
+      editor.root.scrollIntoView = () => {};
     }
 
     const nextValue = value ?? '';
@@ -53,35 +59,42 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
     }
   }, [value]);
 
-  // Preserve scroll position when clicking toolbar formatting items
+  // Preserve scroll position when clicking toolbar formatting items, pickers, and headers
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
-    const handleToolbarMouseDown = (e: MouseEvent) => {
-      const scrollX = window.scrollX;
-      const scrollY = window.scrollY;
+    let savedY = 0;
+    let savedX = 0;
+    let lockTimer: any = null;
 
-      const restoreScroll = () => {
-        window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' as ScrollBehavior });
-      };
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && target.closest('.ql-toolbar, .ql-picker, .ql-picker-options, .ql-picker-item, .ql-stroke, .ql-fill')) {
+        savedY = window.scrollY;
+        savedX = window.scrollX;
 
-      requestAnimationFrame(restoreScroll);
-      setTimeout(restoreScroll, 0);
-      setTimeout(restoreScroll, 50);
+        if (lockTimer) clearInterval(lockTimer);
+
+        let attempts = 0;
+        lockTimer = setInterval(() => {
+          window.scrollTo(savedX, savedY);
+          attempts++;
+          if (attempts > 12) {
+            clearInterval(lockTimer);
+            lockTimer = null;
+          }
+        }, 16);
+      }
     };
 
-    const toolbarEl = wrapper.querySelector('.ql-toolbar');
-    if (toolbarEl) {
-      toolbarEl.addEventListener('mousedown', handleToolbarMouseDown as EventListener);
-      toolbarEl.addEventListener('click', handleToolbarMouseDown as EventListener);
-    }
+    wrapper.addEventListener('mousedown', handlePointerDown as EventListener, true);
+    wrapper.addEventListener('click', handlePointerDown as EventListener, true);
 
     return () => {
-      if (toolbarEl) {
-        toolbarEl.removeEventListener('mousedown', handleToolbarMouseDown as EventListener);
-        toolbarEl.removeEventListener('click', handleToolbarMouseDown as EventListener);
-      }
+      if (lockTimer) clearInterval(lockTimer);
+      wrapper.removeEventListener('mousedown', handlePointerDown as EventListener, true);
+      wrapper.removeEventListener('click', handlePointerDown as EventListener, true);
     };
   }, []);
 
