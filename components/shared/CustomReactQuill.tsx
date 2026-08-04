@@ -17,7 +17,7 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
 }) => {
   const quillRef = useRef<ReactQuill>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const isLoadedRef = useRef(false);
+  const lastSyncedValue = useRef('');
 
   const defaultModules = useMemo(() => ({
     toolbar: {
@@ -33,6 +33,11 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
       ]
     }
   }), []);
+
+  const handleChange = (content: string) => {
+    lastSyncedValue.current = content;
+    onChange(content);
+  };
 
   useEffect(() => {
     const editor = quillRef.current?.getEditor();
@@ -73,17 +78,17 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
       };
     }
 
-    // Load initial async value (e.g. product fetch) once
-    if (!isLoadedRef.current && value) {
+    const nextValue = value ?? '';
+    if (nextValue !== lastSyncedValue.current) {
       const currentHtml = editor.root.innerHTML;
-      if (currentHtml === '<p><br></p>' || currentHtml === '') {
-        editor.clipboard.dangerouslyPasteHTML(value, 'silent');
-        isLoadedRef.current = true;
+      if (nextValue && (currentHtml === '<p><br></p>' || currentHtml === '')) {
+        editor.clipboard.dangerouslyPasteHTML(nextValue, 'silent');
       }
+      lastSyncedValue.current = nextValue;
     }
   }, [value]);
 
-  // Preserve scroll position when clicking toolbar formatting items, pickers, and headers
+  // Prevent toolbar clicks from taking focus away from editor (keeps text selected) & preserve scroll position
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
@@ -93,7 +98,12 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
 
     const handleToolbarMouseDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (target && target.closest('.ql-toolbar, .ql-picker, .ql-picker-options, .ql-picker-item')) {
+      const toolbarItem = target.closest('.ql-toolbar, .ql-picker, .ql-picker-options, .ql-picker-item, .ql-stroke, .ql-fill');
+      
+      if (toolbarItem) {
+        // Prevent default mousedown behavior so editor does NOT lose focus or deselect text
+        e.preventDefault();
+
         savedX = window.scrollX;
         savedY = window.scrollY;
 
@@ -107,11 +117,9 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
     };
 
     wrapper.addEventListener('mousedown', handleToolbarMouseDown, false);
-    wrapper.addEventListener('click', handleToolbarMouseDown, false);
 
     return () => {
       wrapper.removeEventListener('mousedown', handleToolbarMouseDown, false);
-      wrapper.removeEventListener('click', handleToolbarMouseDown, false);
     };
   }, []);
 
@@ -122,8 +130,8 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
       <ReactQuillComponent
         ref={quillRef}
         theme="snow"
-        defaultValue={value ?? ''}
-        onChange={onChange}
+        value={value ?? ''}
+        onChange={handleChange}
         modules={modules || defaultModules}
         placeholder={placeholder}
       />
