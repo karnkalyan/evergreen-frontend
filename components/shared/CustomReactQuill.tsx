@@ -17,7 +17,7 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
 }) => {
   const quillRef = useRef<ReactQuill>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const lastSyncedValue = useRef('');
+  const isLoadedRef = useRef(false);
 
   const defaultModules = useMemo(() => ({
     toolbar: {
@@ -33,11 +33,6 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
       ]
     }
   }), []);
-
-  const handleChange = (content: string) => {
-    lastSyncedValue.current = content;
-    onChange(content);
-  };
 
   useEffect(() => {
     const editor = quillRef.current?.getEditor();
@@ -78,13 +73,13 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
       };
     }
 
-    const nextValue = value ?? '';
-    if (nextValue !== lastSyncedValue.current) {
+    // Load initial async value (e.g. product fetch) once
+    if (!isLoadedRef.current && value) {
       const currentHtml = editor.root.innerHTML;
-      if (nextValue && currentHtml === '<p><br></p>') {
-        editor.clipboard.dangerouslyPasteHTML(nextValue, 'silent');
+      if (currentHtml === '<p><br></p>' || currentHtml === '') {
+        editor.clipboard.dangerouslyPasteHTML(value, 'silent');
+        isLoadedRef.current = true;
       }
-      lastSyncedValue.current = nextValue;
     }
   }, [value]);
 
@@ -127,8 +122,8 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
       <ReactQuillComponent
         ref={quillRef}
         theme="snow"
-        value={value ?? ''}
-        onChange={handleChange}
+        defaultValue={value ?? ''}
+        onChange={onChange}
         modules={modules || defaultModules}
         placeholder={placeholder}
       />
