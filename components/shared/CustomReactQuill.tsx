@@ -16,6 +16,7 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
   placeholder 
 }) => {
   const quillRef = useRef<ReactQuill>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const lastSyncedValue = useRef('');
 
   const defaultModules = useMemo(() => ({
@@ -29,39 +30,66 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
         [{ 'font': [] }],
         [{ 'align': [] }],
         ['clean']
-      ],
-      handlers: {
-        header: function(this: any, value: string | number | false) {
-          const scrollX = window.scrollX;
-          const scrollY = window.scrollY;
-
-          this.quill.format('header', value || false);
-
-          const restoreScroll = () => window.scrollTo({ left: scrollX, top: scrollY, behavior: 'auto' });
-          requestAnimationFrame(restoreScroll);
-          window.setTimeout(restoreScroll, 0);
-        }
-      }
+      ]
     }
   }), []);
 
   useEffect(() => {
     const editor = quillRef.current?.getEditor();
-    const nextValue = value ?? '';
+    if (!editor) return;
 
-    if (!editor || nextValue === lastSyncedValue.current) return;
-
-    const currentHtml = editor.root.innerHTML;
-    if (nextValue && currentHtml === '<p><br></p>') {
-      editor.clipboard.dangerouslyPasteHTML(nextValue, 'silent');
+    // Prevent Quill from auto-scrolling page/editor to top on formatting selection changes
+    if (editor.scroll && typeof editor.scroll.intoView === 'function') {
+      editor.scroll.intoView = () => {};
     }
 
-    lastSyncedValue.current = nextValue;
+    const nextValue = value ?? '';
+    if (nextValue !== lastSyncedValue.current) {
+      const currentHtml = editor.root.innerHTML;
+      if (nextValue && currentHtml === '<p><br></p>') {
+        editor.clipboard.dangerouslyPasteHTML(nextValue, 'silent');
+      }
+      lastSyncedValue.current = nextValue;
+    }
   }, [value]);
 
+  // Preserve scroll position when clicking toolbar formatting items
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    const handleToolbarMouseDown = (e: MouseEvent) => {
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+
+      const restoreScroll = () => {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' as ScrollBehavior });
+      };
+
+      requestAnimationFrame(restoreScroll);
+      setTimeout(restoreScroll, 0);
+      setTimeout(restoreScroll, 50);
+    };
+
+    const toolbarEl = wrapper.querySelector('.ql-toolbar');
+    if (toolbarEl) {
+      toolbarEl.addEventListener('mousedown', handleToolbarMouseDown as EventListener);
+      toolbarEl.addEventListener('click', handleToolbarMouseDown as EventListener);
+    }
+
+    return () => {
+      if (toolbarEl) {
+        toolbarEl.removeEventListener('mousedown', handleToolbarMouseDown as EventListener);
+        toolbarEl.removeEventListener('click', handleToolbarMouseDown as EventListener);
+      }
+    };
+  }, []);
+
+  const ReactQuillComponent = ReactQuill as any;
+
   return (
-    <div className="react-quill-wrapper">
-      <ReactQuill
+    <div ref={wrapperRef} className="react-quill-wrapper">
+      <ReactQuillComponent
         ref={quillRef}
         theme="snow"
         value={value ?? ''}

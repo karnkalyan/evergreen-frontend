@@ -315,7 +315,7 @@ const GeneralSettings: React.FC = () => {
           metaDescription: settingsData.metaDescription || '',
           metaImage: settingsData.metaImage || '',
           structuredData: settingsData.structuredData || null,
-          robotsTxt: settingsData.robotsTxt || '',
+          robotsTxt: settingsData.robotsTxt || `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: https://evergreenpharma.us/sitemap.xml`,
           sitemapUrl: settingsData.sitemapUrl || '',
 
           // Appearance Settings - migrate if needed
