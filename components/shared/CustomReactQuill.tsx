@@ -34,6 +34,11 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
     }
   }), []);
 
+  const handleChange = (content: string) => {
+    lastSyncedValue.current = content;
+    onChange(content);
+  };
+
   useEffect(() => {
     const editor = quillRef.current?.getEditor();
     if (!editor) return;
@@ -85,39 +90,33 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
 
   // Preserve scroll position when clicking toolbar formatting items, pickers, and headers
   useEffect(() => {
-    let savedY = 0;
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
     let savedX = 0;
-    let lockTimer: any = null;
+    let savedY = 0;
 
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+    const handleToolbarMouseDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (wrapperRef.current && (wrapperRef.current.contains(target) || target.closest('.ql-picker-options, .ql-picker-item'))) {
-        savedY = window.scrollY;
+      if (target && target.closest('.ql-toolbar, .ql-picker, .ql-picker-options, .ql-picker-item')) {
         savedX = window.scrollX;
+        savedY = window.scrollY;
 
-        if (lockTimer) clearInterval(lockTimer);
-
-        let attempts = 0;
-        lockTimer = setInterval(() => {
-          if (savedY > 0 || savedX > 0) {
+        requestAnimationFrame(() => {
+          window.scrollTo(savedX, savedY);
+          setTimeout(() => {
             window.scrollTo(savedX, savedY);
-          }
-          attempts++;
-          if (attempts > 20) {
-            clearInterval(lockTimer);
-            lockTimer = null;
-          }
-        }, 16);
+          }, 0);
+        });
       }
     };
 
-    document.addEventListener('mousedown', handlePointerDown, true);
-    document.addEventListener('click', handlePointerDown, true);
+    wrapper.addEventListener('mousedown', handleToolbarMouseDown, false);
+    wrapper.addEventListener('click', handleToolbarMouseDown, false);
 
     return () => {
-      if (lockTimer) clearInterval(lockTimer);
-      document.removeEventListener('mousedown', handlePointerDown, true);
-      document.removeEventListener('click', handlePointerDown, true);
+      wrapper.removeEventListener('mousedown', handleToolbarMouseDown, false);
+      wrapper.removeEventListener('click', handleToolbarMouseDown, false);
     };
   }, []);
 
@@ -129,7 +128,7 @@ const CustomReactQuill: React.FC<CustomReactQuillProps> = ({
         ref={quillRef}
         theme="snow"
         value={value ?? ''}
-        onChange={onChange}
+        onChange={handleChange}
         modules={modules || defaultModules}
         placeholder={placeholder}
       />
