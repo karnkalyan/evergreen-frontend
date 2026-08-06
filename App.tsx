@@ -82,44 +82,6 @@ import RefundPolicyPage from './pages/RefundPolicyPage.tsx';
 import ShippingPolicyPage from './pages/ShippingPolicy.tsx';
 
 
-const SitemapRedirect: React.FC = () => {
-  useEffect(() => {
-    fetch('/api/sitemap.xml')
-      .then(res => {
-        if (!res.ok) throw new Error();
-        return res.text();
-      })
-      .then(xml => {
-        document.open();
-        document.write(xml);
-        document.close();
-      })
-      .catch(() => {
-        window.location.href = '/api/sitemap.xml';
-      });
-  }, []);
-  return null;
-};
-
-const RobotsTxtRedirect: React.FC = () => {
-  useEffect(() => {
-    fetch('/api/robots.txt')
-      .then(res => {
-        if (!res.ok) throw new Error();
-        return res.text();
-      })
-      .then(txt => {
-        document.open();
-        document.write(`<pre style="word-wrap: break-word; white-space: pre-wrap;">${txt}</pre>`);
-        document.close();
-      })
-      .catch(() => {
-        window.location.href = '/api/robots.txt';
-      });
-  }, []);
-  return null;
-};
-
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
@@ -168,9 +130,6 @@ const App: React.FC = () => {
               <ScrollToTop />
               <Routes>
               
-              <Route path="/sitemap.xml" element={<SitemapRedirect />} />
-              <Route path="/robots.txt" element={<RobotsTxtRedirect />} />
-
               {/* --- Admin Panel Routes --- */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
               {/* Admin Routes wrapped in PrivateRoute & AdminLayout */}
