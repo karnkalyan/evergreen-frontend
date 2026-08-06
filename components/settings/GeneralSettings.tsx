@@ -217,12 +217,12 @@ const GeneralSettings: React.FC = () => {
     facebookPixelId: '',
     
     // SEO
-    metaTitle: '',
-    metaDescription: '',
-    metaImage: '',
+    metaTitle: 'Best Online Pharmacy in USA | Buy Anxiety & Sleep Medication online | Evergreen Pharma',
+    metaDescription: 'Buy anxiety and sleep medications online in the USA with affordable price, secure checkout, trusted pharmacy service, and fast delivery from Evergreen Pharma.',
+    metaImage: 'https://evergreenpharma.us/api/uploads/media/images/minimal_leaf-capsule_logo_for_evergreen_pharma-1765954334413-642976510.png',
     structuredData: null,
-    robotsTxt: '',
-    sitemapUrl: '',
+    robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin/',
+    sitemapUrl: 'https://evergreenpharma.us/sitemap.xml',
 
     // Appearance Settings with new structure
     appearanceSettings: migrateAppearanceSettings({}),
@@ -311,12 +311,12 @@ const GeneralSettings: React.FC = () => {
           facebookPixelId: settingsData.facebookPixelId || '',
           
           // SEO
-          metaTitle: settingsData.metaTitle || '',
-          metaDescription: settingsData.metaDescription || '',
-          metaImage: settingsData.metaImage || '',
+          metaTitle: settingsData.metaTitle || 'Best Online Pharmacy in USA | Buy Anxiety & Sleep Medication online | Evergreen Pharma',
+          metaDescription: settingsData.metaDescription || 'Buy anxiety and sleep medications online in the USA with affordable price, secure checkout, trusted pharmacy service, and fast delivery from Evergreen Pharma.',
+          metaImage: settingsData.metaImage || 'https://evergreenpharma.us/api/uploads/media/images/minimal_leaf-capsule_logo_for_evergreen_pharma-1765954334413-642976510.png',
           structuredData: settingsData.structuredData || null,
-          robotsTxt: settingsData.robotsTxt || `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: https://evergreenpharma.us/sitemap.xml`,
-          sitemapUrl: settingsData.sitemapUrl || '',
+          robotsTxt: settingsData.robotsTxt || `User-agent: *\nAllow: /\nDisallow: /admin/`,
+          sitemapUrl: settingsData.sitemapUrl || 'https://evergreenpharma.us/sitemap.xml',
 
           // Appearance Settings - migrate if needed
           appearanceSettings: settingsData.appearanceSettings 
