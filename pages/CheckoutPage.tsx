@@ -7,6 +7,7 @@ import { useCart } from '../hooks/useCart';
 import { orderService } from '../lib/orderService';
 import { paymentMethodService, PaymentMethod } from '../lib/paymentMethodService';
 import { websiteSettingsService } from '../lib/websiteSettingsService';
+import { shippingService, Shipping } from '../lib/shippingService';
 import { CreateOrderRequest } from '../types';
 
 const currencySymbols: Record<string, string> = {
@@ -25,6 +26,9 @@ const CheckoutPage: React.FC = () => {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [selectedPayment, setSelectedPayment] = useState('');
   const [loadingPaymentMethods, setLoadingPaymentMethods] = useState(true);
+  const [shippingOptions, setShippingOptions] = useState<Shipping[]>([]);
+  const [selectedShippingCode, setSelectedShippingCode] = useState<string>('');
+  const [loadingShipping, setLoadingShipping] = useState(true);
   const [checkoutMode, setCheckoutMode] = useState<'guest' | 'login'>('guest');
   const [loadingSettings, setLoadingSettings] = useState(true);
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -47,11 +51,31 @@ const CheckoutPage: React.FC = () => {
   const currencySymbol = currencySymbols[currencyCode] || '$';
   const activePaymentMethods = paymentMethods.filter(method => method.isActive);
   const selectedMethod = activePaymentMethods.find(method => method.code === selectedPayment);
+
+  // Derive selected shipping option matching cart item variant or default
+  const selectedShippingOption = useMemo(() => {
+    if (!shippingOptions.length) return null;
+    if (selectedShippingCode) {
+      const match = shippingOptions.find(opt => opt.code === selectedShippingCode);
+      if (match) return match;
+    }
+    const itemShipping = cartItems[0]?.variantDetail?.shipping;
+    if (itemShipping) {
+      const match = shippingOptions.find(
+        opt => opt.code.toLowerCase() === itemShipping.toLowerCase() ||
+               opt.name.toLowerCase() === itemShipping.toLowerCase()
+      );
+      if (match) return match;
+    }
+    return shippingOptions.find(opt => opt.isDefault) || shippingOptions[0];
+  }, [shippingOptions, selectedShippingCode, cartItems]);
+
+  const isFreeShipping = Boolean(appliedPromo?.freeShipping);
+  const shippingAmount = isFreeShipping ? 0 : (selectedShippingOption?.cost ?? 0);
   const merchantFee = selectedMethod?.processingFee
     ? (subtotal - discountAmount) * (selectedMethod.processingFee / 100)
     : 0;
-  const shippingAmount = merchantFee;
-  const totalAmount = subtotal - discountAmount + shippingAmount;
+  const totalAmount = subtotal - discountAmount + shippingAmount + merchantFee;
 
   const requiredFields = useMemo(() => [
     form.firstName,
@@ -100,6 +124,40 @@ const CheckoutPage: React.FC = () => {
 
     loadPaymentMethods();
   }, []);
+
+  useEffect(() => {
+    const loadShippingOptions = async () => {
+      try {
+        setLoadingShipping(true);
+        const options = await shippingService.getShippingOptions();
+        setShippingOptions(options);
+
+        // Pre-select based on cart item variant shipping
+        const itemShipping = cartItems[0]?.variantDetail?.shipping;
+        if (itemShipping) {
+          const matched = options.find(
+            opt => opt.code.toLowerCase() === itemShipping.toLowerCase() ||
+                   opt.name.toLowerCase() === itemShipping.toLowerCase()
+          );
+          if (matched) {
+            setSelectedShippingCode(matched.code);
+            return;
+          }
+        }
+
+        const defaultOpt = options.find(o => o.isDefault) || options[0];
+        if (defaultOpt) {
+          setSelectedShippingCode(defaultOpt.code);
+        }
+      } catch (error) {
+        console.error('Error fetching shipping options in CheckoutPage:', error);
+      } finally {
+        setLoadingShipping(false);
+      }
+    };
+
+    loadShippingOptions();
+  }, [cartItems]);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -161,9 +219,10 @@ const CheckoutPage: React.FC = () => {
       contactPhone: form.whatsapp,
       telegramUsername: form.telegram,
       orderNotes: form.notes,
-      shippingMethod: 'standard',
+      shippingMethod: selectedShippingOption?.name || selectedShippingOption?.code || cartItems[0]?.variantDetail?.shipping || 'Standard Shipping',
+      shippingOptionId: selectedShippingOption?.id,
       subtotal,
-      taxAmount: 0,
+      taxAmount: merchantFee,
       shippingAmount,
       discountAmount,
       totalAmount,
@@ -231,6 +290,52 @@ const CheckoutPage: React.FC = () => {
             </section>
 
             <section className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">Shipping Method</h2>
+              <p className="text-sm text-slate-600 mb-5">Select your delivery option.</p>
+              {loadingShipping ? (
+                <div className="text-slate-500">Loading shipping options...</div>
+              ) : shippingOptions.length === 0 ? (
+                <div className="text-slate-500">Standard Shipping</div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {shippingOptions.filter(o => o.isActive).map(option => {
+                    const isSelected = selectedShippingOption?.code === option.code;
+                    return (
+                      <label key={option.id || option.code} className={`border rounded-lg p-4 cursor-pointer transition-colors ${isSelected ? 'border-primaryEnd bg-blue-50' : 'border-slate-300 hover:border-slate-400'}`}>
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center">
+                            <input
+                              type="radio"
+                              name="shipping"
+                              value={option.code}
+                              checked={isSelected}
+                              onChange={() => setSelectedShippingCode(option.code)}
+                              className="mr-3"
+                            />
+                            <span className="font-semibold text-slate-900">{option.name}</span>
+                          </div>
+                          <span className="font-semibold text-slate-700">
+                            {isFreeShipping || option.cost === 0 ? (
+                              <span className="text-green-600">FREE</span>
+                            ) : (
+                              formatMoney(option.cost)
+                            )}
+                          </span>
+                        </div>
+                        {option.description && (
+                          <p className="text-xs text-slate-500 ml-6">{option.description}</p>
+                        )}
+                        {option.estimatedDays ? (
+                          <p className="text-xs text-slate-400 ml-6 mt-1">⏱️ Estimated: {option.estimatedDays} business days</p>
+                        ) : null}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
               <h2 className="text-2xl font-bold text-slate-900 mb-2">Payment Method</h2>
               <p className="text-sm text-slate-600 mb-5">20% Merchant Fee will be added to Zelle, Cash App, Venmo when configured in admin payment settings.</p>
               {loadingPaymentMethods ? (
@@ -269,8 +374,26 @@ const CheckoutPage: React.FC = () => {
             <div className="space-y-3 py-4 border-b border-slate-200 text-sm">
               <div className="flex justify-between"><span>Subtotal</span><span>{formatMoney(subtotal)}</span></div>
               {discountAmount > 0 && <div className="flex justify-between text-green-700"><span>Coupon</span><span>-{formatMoney(discountAmount)}</span></div>}
-              {merchantFee > 0 && <div className="flex justify-between text-amber-700"><span>Merchant fee</span><span>{formatMoney(merchantFee)}</span></div>}
-              <div className="flex justify-between"><span>Shipment</span><span>Standard Shipping</span></div>
+              <div className="flex justify-between items-center">
+                <div>
+                  <span>Shipping</span>
+                  {selectedShippingOption && (
+                    <span className="text-xs text-slate-500 block">
+                      {selectedShippingOption.name}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  {isFreeShipping ? (
+                    <span className="text-green-700 font-semibold">FREE</span>
+                  ) : shippingAmount > 0 ? (
+                    <span className="font-semibold">{formatMoney(shippingAmount)}</span>
+                  ) : (
+                    <span className="text-green-700 font-semibold">FREE</span>
+                  )}
+                </div>
+              </div>
+              {merchantFee > 0 && <div className="flex justify-between text-amber-700"><span>Merchant fee ({selectedMethod?.processingFee}%)</span><span>{formatMoney(merchantFee)}</span></div>}
             </div>
 
             <div className="flex justify-between font-bold text-xl py-4">

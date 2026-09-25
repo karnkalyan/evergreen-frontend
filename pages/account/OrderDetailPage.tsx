@@ -447,7 +447,8 @@ const OrderSummary: React.FC<{
   totalAmount: number; 
   currencySymbol: string;
   couponCode?: string;
-}> = ({ subtotal, shippingAmount, taxAmount, discountAmount, totalAmount, currencySymbol, couponCode }) => {
+  shippingMethodName?: string;
+}> = ({ subtotal, shippingAmount, taxAmount, discountAmount, totalAmount, currencySymbol, couponCode, shippingMethodName }) => {
   const formatAmount = (amount: number) => {
     return `${currencySymbol}${amount.toFixed(2)}`;
   };
@@ -462,9 +463,14 @@ const OrderSummary: React.FC<{
           <span>{formatAmount(subtotal)}</span>
         </div>
         
-        <div className="flex justify-between text-gray-600">
-          <span>Shipping</span>
-          <span className={shippingAmount === 0 ? "font-semibold text-green-600" : ""}>
+        <div className="flex justify-between items-center text-gray-600">
+          <div>
+            <span>Shipping</span>
+            {shippingMethodName && (
+              <span className="block text-xs text-gray-500">{shippingMethodName}</span>
+            )}
+          </div>
+          <span className={shippingAmount === 0 ? "font-semibold text-green-600" : "font-semibold text-gray-900"}>
             {shippingAmount === 0 ? 'FREE' : formatAmount(shippingAmount)}
           </span>
         </div>
@@ -699,11 +705,24 @@ const OrderDetailPage: React.FC = () => {
 
   // Get shipping method details
   const getShippingMethodDetails = () => {
-    if (!order?.shippingMethod) return null;
+    const rawMethod = (
+      order?.shippingMethod || 
+      order?.orderItems?.[0]?.variantOption?.variant?.shipping || 
+      ''
+    ).toLowerCase();
+
+    if (!rawMethod) return null;
     
-    return shippingOptions.find(so => 
-      so.name === order.shippingMethod || so.code === order.shippingMethod
-    );
+    return shippingOptions.find(so => {
+      const name = so.name.toLowerCase();
+      const code = so.code.toLowerCase();
+      return name === rawMethod || 
+             code === rawMethod || 
+             name.includes(rawMethod) || 
+             rawMethod.includes(name) ||
+             code.includes(rawMethod) ||
+             rawMethod.includes(code);
+    });
   };
 
   if (loading) {
@@ -741,6 +760,20 @@ const OrderDetailPage: React.FC = () => {
   const subtotal = order.subtotal || order.orderItems?.reduce(
     (acc, item) => acc + ((item.unitPrice || 0) * (item.quantity || 0)), 0
   ) || 0;
+
+  const isFreeShipping = Boolean(order.coupon?.freeShipping);
+  const effectiveShippingAmount = (() => {
+    if (order.shippingAmount > 0) return order.shippingAmount;
+    if (isFreeShipping) return 0;
+    if (shippingMethodDetails && shippingMethodDetails.cost > 0) {
+      return shippingMethodDetails.cost;
+    }
+    return 0;
+  })();
+
+  const effectiveTotalAmount = order.totalAmount > 0 && (order.shippingAmount > 0 || effectiveShippingAmount === 0)
+    ? order.totalAmount
+    : (subtotal + (order.taxAmount || 0) + effectiveShippingAmount - (order.discountAmount || 0));
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -830,12 +863,13 @@ const OrderDetailPage: React.FC = () => {
             {/* Order Summary */}
             <OrderSummary
               subtotal={subtotal}
-              shippingAmount={order.shippingAmount || 0}
+              shippingAmount={effectiveShippingAmount}
               taxAmount={order.taxAmount || 0}
               discountAmount={order.discountAmount || 0}
-              totalAmount={order.totalAmount || 0}
+              totalAmount={effectiveTotalAmount}
               currencySymbol={currencySymbol}
               couponCode={order.couponCode}
+              shippingMethodName={shippingMethodDetails?.name || order.shippingMethod}
             />
 
             {/* Shipping Address */}

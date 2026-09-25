@@ -5,6 +5,7 @@ import { AppContext } from './AppContext';
 import { AuthContext } from './AuthContext';
 import Button from '../components/shared/Button';
 import { cartService } from '../lib/cartService';
+import { shippingService, Shipping } from '../lib/shippingService';
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -22,16 +23,31 @@ interface CartContextType {
   totalPrice: number;
   appliedPromo: PromoCode | null;
   isLoading: boolean;
+  shippingOptions: Shipping[];
 }
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [shippingOptions, setShippingOptions] = useState<Shipping[]>([]);
   const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
+
+  // Load active shipping options
+  useEffect(() => {
+    const fetchShipping = async () => {
+      try {
+        const options = await shippingService.getShippingOptions();
+        setShippingOptions(options);
+      } catch (err) {
+        console.error('Failed to load shipping options in CartContext:', err);
+      }
+    };
+    fetchShipping();
+  }, []);
 
   const appContext = useContext(AppContext);
   const authContext = useContext(AuthContext);
@@ -197,8 +213,9 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (promo.type === 'PERCENTAGE') {
       discount = currentSubtotal * (promo.value / 100);
       // Apply max discount if specified
-      if (promo.maxDiscount && discount > promo.maxDiscount) {
-        discount = promo.maxDiscount;
+      const maxDisc = (promo as any).maxDiscount;
+      if (maxDisc && discount > maxDisc) {
+        discount = maxDisc;
       }
     } else {
       discount = Math.min(promo.value, currentSubtotal);
@@ -213,7 +230,39 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const shippingCost = (() => {
     if (appliedPromo?.freeShipping) return 0;
-    return 0;
+    if (cartItems.length === 0) return 0;
+
+    // Collect all shipping codes / names from items in cart
+    const itemShippingValues = cartItems
+      .map(item => item.variantDetail?.shipping)
+      .filter(Boolean);
+
+    if (itemShippingValues.length === 0) {
+      const defaultOption = shippingOptions.find(o => o.isDefault) || shippingOptions[0];
+      return defaultOption ? defaultOption.cost : 0;
+    }
+
+    let maxCost = 0;
+    let foundMatch = false;
+
+    for (const val of itemShippingValues) {
+      const match = shippingOptions.find(
+        o => o.code.toLowerCase() === val.toLowerCase() || o.name.toLowerCase() === val.toLowerCase()
+      );
+      if (match) {
+        foundMatch = true;
+        if (match.cost > maxCost) {
+          maxCost = match.cost;
+        }
+      }
+    }
+
+    if (!foundMatch) {
+      const defaultOption = shippingOptions.find(o => o.isDefault) || shippingOptions[0];
+      return defaultOption ? defaultOption.cost : 0;
+    }
+
+    return maxCost;
   })();
 
   const totalPrice = subtotal - discountAmount + shippingCost;
@@ -392,7 +441,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       applyPromoCode, 
       removePromoCode, 
       appliedPromo,
-      isLoading
+      isLoading,
+      shippingOptions
     }}>
       {children}
     </CartContext.Provider>

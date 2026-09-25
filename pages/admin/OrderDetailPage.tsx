@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { orderService } from '../../lib/orderService';
 import { paymentService } from '../../lib/paymentService';
 import { prescriptionService } from '../../lib/prescriptionService';
+import { shippingService, Shipping } from '../../lib/shippingService';
 import { Order, CartItem, Currency } from '../../types';
 import Button from '../../components/shared/Button';
 import SearchableSelect from '../../components/shared/SearchableSelect';
@@ -10,7 +11,7 @@ import InvoiceModal from '../../components/shared/InvoiceModal';
 import EmailModal from '../../components/shared/EmailModal'; // 🆕 Import EmailModal
 import { toast } from 'react-hot-toast';
 
-const getStatusClasses = (status: Order['status']) => {
+const getStatusClasses = (status: string) => {
   switch (status) {
     case 'delivered': 
     case 'completed': 
@@ -591,6 +592,7 @@ const OrderDetailPage: React.FC = () => {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false); // 🆕 Email modal state
   const [isEditing, setIsEditing] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false); // 🆕 Email sending state
+  const [shippingOptions, setShippingOptions] = useState<Shipping[]>([]);
   
   // Form states for editing
   const [editForm, setEditForm] = useState({
@@ -601,6 +603,11 @@ const OrderDetailPage: React.FC = () => {
     shippingMethod: '',
     estimatedDelivery: ''
   });
+
+  // Fetch shipping options
+  useEffect(() => {
+    shippingService.getShippingOptions().then(setShippingOptions).catch(console.error);
+  }, []);
 
   // Fetch order data
   useEffect(() => {
@@ -616,14 +623,15 @@ const OrderDetailPage: React.FC = () => {
         
         // Initialize edit form with current data
         if (orderData) {
+          const estimatedDate = (orderData as any).estimatedDelivery;
           setEditForm({
             status: orderData.status,
             paymentStatus: orderData.paymentStatus,
             shippingAmount: orderData.shippingAmount || 0,
             trackingNumber: orderData.trackingNumber || '',
             shippingMethod: orderData.shippingMethod || '',
-            estimatedDelivery: orderData.estimatedDelivery ? 
-              new Date(orderData.estimatedDelivery).toISOString().split('T')[0] : ''
+            estimatedDelivery: estimatedDate ? 
+              new Date(estimatedDate).toISOString().split('T')[0] : ''
           });
         }
       } catch (err) {
@@ -819,6 +827,37 @@ const OrderDetailPage: React.FC = () => {
 
   const carrier = getCarrierInfo(order.shippingMethod);
 
+  const matchedShippingOption = shippingOptions.find(so => {
+    const rawMethod = (
+      order.shippingMethod || 
+      order.orderItems?.[0]?.variantOption?.variant?.shipping || 
+      ''
+    ).toLowerCase();
+    if (!rawMethod) return false;
+    const name = so.name.toLowerCase();
+    const code = so.code.toLowerCase();
+    return name === rawMethod || 
+           code === rawMethod || 
+           name.includes(rawMethod) || 
+           rawMethod.includes(name) ||
+           code.includes(rawMethod) ||
+           rawMethod.includes(code);
+  });
+
+  const isFreeShipping = Boolean(order?.coupon?.freeShipping);
+  const displayShippingAmount = (() => {
+    if (order.shippingAmount > 0) return order.shippingAmount;
+    if (isFreeShipping) return 0;
+    if (matchedShippingOption && matchedShippingOption.cost > 0) {
+      return matchedShippingOption.cost;
+    }
+    return 0;
+  })();
+
+  const displayTotalAmount = order.totalAmount > 0 && (order.shippingAmount > 0 || displayShippingAmount === 0)
+    ? order.totalAmount
+    : (subtotal + (order.taxAmount || 0) + displayShippingAmount - (order.discountAmount || 0));
+
   return (
     <div className="min-h-screen bg-slate-50 py-8">
       <div className="container mx-auto px-4">
@@ -975,7 +1014,14 @@ const OrderDetailPage: React.FC = () => {
                 
                 {/* Editable Shipping Amount */}
                 <div className="flex justify-between items-center text-slate-600">
-                  <span>Shipping</span>
+                  <div>
+                    <span>Shipping</span>
+                    {(matchedShippingOption?.name || order.shippingMethod) && (
+                      <span className="block text-xs text-slate-500">
+                        {matchedShippingOption?.name || order.shippingMethod}
+                      </span>
+                    )}
+                  </div>
                   {isEditing ? (
                     <div className="flex items-center gap-2">
                       <span className="text-slate-500">{currencySymbol}</span>
@@ -993,8 +1039,8 @@ const OrderDetailPage: React.FC = () => {
                       />
                     </div>
                   ) : (
-                    <span className={order.shippingAmount === 0 ? "font-semibold text-green-600" : ""}>
-                      {order.shippingAmount === 0 ? 'FREE' : `${currencySymbol}${order.shippingAmount.toFixed(2)}`}
+                    <span className={displayShippingAmount === 0 ? "font-semibold text-green-600" : "font-semibold text-slate-900"}>
+                      {displayShippingAmount === 0 ? 'FREE' : `${currencySymbol}${displayShippingAmount.toFixed(2)}`}
                     </span>
                   )}
                 </div>
@@ -1018,7 +1064,7 @@ const OrderDetailPage: React.FC = () => {
                       {currencySymbol}{
                         isEditing 
                           ? (subtotal + order.taxAmount + editForm.shippingAmount - order.discountAmount).toFixed(2)
-                          : order.totalAmount.toFixed(2)
+                          : displayTotalAmount.toFixed(2)
                       }
                     </span>
                   </div>

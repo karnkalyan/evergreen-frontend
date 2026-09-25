@@ -42,10 +42,11 @@ const CartPage: React.FC = () => {
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [validatingCoupon, setValidatingCoupon] = useState(false);
 
-  // Calculate final totals (shipping will be confirmed later)
+  // Calculate final totals with shipping
   const finalSubtotal = subtotal;
   const finalDiscount = discountAmount;
-  const finalTotal = finalSubtotal - finalDiscount; // Shipping not included in total
+  const finalShipping = shippingCost;
+  const finalTotal = finalSubtotal - finalDiscount + finalShipping;
 
   const handleApplyPromo = async () => {
     if (!promoCodeInput.trim()) {
@@ -254,13 +255,23 @@ const CartPage: React.FC = () => {
                     </div>
                   )}
                   
-                  <div className="flex justify-between text-slate-600">
-                    <span>Shipping</span>
-                    <div className="text-sm text-blue-600 text-right">
-                      <div className="font-semibold">To be confirmed</div>
-                      <div className="text-xs mt-1 text-slate-500">
-                        Shipping cost will be confirmed after order placement
-                      </div>
+                  <div className="flex justify-between items-center text-slate-600">
+                    <div>
+                      <span>Shipping</span>
+                      {cartItems[0]?.variantDetail?.shipping && (
+                        <div className="text-xs text-slate-500">
+                          {cartItems[0].variantDetail.shipping}
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      {appliedPromo?.freeShipping ? (
+                        <span className="text-green-600 font-semibold">FREE</span>
+                      ) : finalShipping > 0 ? (
+                        <span className="font-semibold text-slate-800">{currencySymbol}{finalShipping.toFixed(2)}</span>
+                      ) : (
+                        <span className="text-green-600 font-semibold">FREE</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -323,11 +334,8 @@ const CartPage: React.FC = () => {
                   <div className="flex justify-between items-center mb-6">
                     <span className="font-bold text-xl text-slate-900">Total</span>
                     <div className="text-right">
-                      <div className="text-sm text-blue-600 font-normal">
-                        {currencySymbol}{(finalSubtotal - finalDiscount).toFixed(2)} + Shipping*
-                      </div>
-                      <div className="text-xs text-slate-500 mt-1">
-                        *Shipping cost will be confirmed after order placement
+                      <div className="text-xl font-bold text-slate-900">
+                        {currencySymbol}{finalTotal.toFixed(2)}
                       </div>
                     </div>
                   </div>
@@ -342,7 +350,7 @@ const CartPage: React.FC = () => {
                   
                   <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
                     <p className="text-sm text-blue-700 text-center">
-                      💡 Shipping costs will be confirmed via email/mobile within 24 hours after order placement.
+                      💡 Shipping is calculated based on selected delivery method and location.
                     </p>
                   </div>
                 </div>
