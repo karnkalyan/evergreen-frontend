@@ -34,7 +34,7 @@ const Footer: React.FC = () => {
         fetchWebsiteSettings();
     }, []);
 
-    const siteTitle = websiteSettings?.siteTitle || 'Evergreen Medicine';
+    const siteTitle = websiteSettings?.siteTitle || 'Evergreen Pharma';
     const footerDescription = websiteSettings?.footerDescription || websiteSettings?.siteDescription;
     const footerCopyrightText = websiteSettings?.footerCopyrightText || `© ${new Date().getFullYear()} ${siteTitle}. All Rights Reserved.`;
     

@@ -75,7 +75,7 @@ const AboutUsPage: React.FC = () => {
               {aboutUsData.image ? (
                 <img 
                   src={aboutUsData.image} 
-                  alt="About Evergreen Medicine" 
+                  alt="About Evergreen Pharma" 
                   className="rounded-2xl shadow-soft-lg w-full h-auto" 
                 />
               ) : (

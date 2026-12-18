@@ -112,8 +112,8 @@ const TermsAndConditionsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-emerald-100 selection:text-emerald-900">
       <Helmet>
-        <title>Terms & Conditions | Evergreen Medicine</title>
-        <meta name="description" content="Read the terms and conditions for using Evergreen Medicine online pharmacy platform." />
+        <title>Terms & Conditions | Evergreen Pharma</title>
+        <meta name="description" content="Read the terms and conditions for using the Evergreen Pharma online pharmacy platform." />
         <link rel="canonical" href={getCanonicalUrl('/terms-and-conditions')} />
       </Helmet>
       

@@ -66,8 +66,8 @@ const DisclaimerPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <Helmet>
-        <title>Medical Disclaimer | Evergreen Medicine</title>
-        <meta name="description" content="Read the medical disclaimer and information policies for Evergreen Medicine." />
+        <title>Medical Disclaimer | Evergreen Pharma</title>
+        <meta name="description" content="Read the medical disclaimer and information policies for Evergreen Pharma." />
         <link rel="canonical" href={getCanonicalUrl('/disclaimer')} />
       </Helmet>
       

@@ -374,7 +374,7 @@ const Header: React.FC = () => {
     }, [isMobileMenuOpen]);
 
     // Get values from settings or use defaults
-    const siteTitle = websiteSettings?.siteTitle || 'Evergreen Medicine';
+    const siteTitle = websiteSettings?.siteTitle || 'Evergreen Pharma';
     const headerLogoAlt = websiteSettings?.headerLogoAlt || siteTitle;
     
     // Get header navigation from settings or use default

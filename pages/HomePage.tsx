@@ -746,14 +746,14 @@ const HomePage: React.FC = () => {
             <Helmet>
                 <title>
                     {seoData?.metaTitle ||
-                        'Buy Medicines Online | Trusted Online Pharmacy | Evergreen Medicine'}
+                        'Evergreen Pharma: Best Online Pharmacy in USA | Buy Medicines Online'}
                 </title>
 
                 <meta
                     name="description"
                     content={
                         seoData?.metaDescription ||
-                        'Order genuine medicines online with fast delivery. Trusted online pharmacy for healthcare products at best prices.'
+                        'Evergreen Pharma is your trusted online pharmacy in the USA for genuine medicines, vitamins, and healthcare products. Get fast, secure delivery to your doorstep.'
                     }
                 />
 
@@ -768,37 +768,45 @@ const HomePage: React.FC = () => {
                 {/* Open Graph */}
                 <meta property="og:type" content="website" />
                 <meta
+                    property="og:url"
+                    content={getCanonicalUrl('/', seoData?.canonicalUrl)}
+                />
+                <meta
                     property="og:title"
-                    content={seoData?.ogTitle || 'Evergreen Medicine'}
+                    content={seoData?.ogTitle || 'Evergreen Pharma: Best Online Pharmacy in USA | Buy Medicines Online'}
                 />
                 <meta
                     property="og:description"
                     content={
                         seoData?.ogDescription ||
-                        'Buy medicines online safely and easily.'
+                        'Evergreen Pharma is your trusted online pharmacy in the USA for genuine medicines, vitamins, and healthcare products with fast, secure delivery.'
                     }
                 />
                 <meta
                     property="og:image"
-                    content={seoData?.ogImage || '/default-og-image.jpg'}
+                    content={seoData?.ogImage || 'https://evergreenpharma.us/og-image.jpg'}
                 />
 
                 {/* Twitter */}
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta
+                    name="twitter:url"
+                    content={getCanonicalUrl('/', seoData?.canonicalUrl)}
+                />
+                <meta
                     name="twitter:title"
-                    content={seoData?.twitterTitle || 'Evergreen Medicine'}
+                    content={seoData?.twitterTitle || 'Evergreen Pharma: Best Online Pharmacy in USA | Buy Medicines Online'}
                 />
                 <meta
                     name="twitter:description"
                     content={
                         seoData?.twitterDescription ||
-                        'Trusted online pharmacy platform.'
+                        'Evergreen Pharma is your trusted online pharmacy in the USA for genuine medicines, vitamins, and healthcare products with fast, secure delivery.'
                     }
                 />
                 <meta
                     name="twitter:image"
-                    content={seoData?.twitterImage || '/default-og-image.jpg'}
+                    content={seoData?.twitterImage || 'https://evergreenpharma.us/og-image.jpg'}
                 />
 
                 {/* Structured Data Fallback */}
@@ -807,9 +815,9 @@ const HomePage: React.FC = () => {
                         seoData?.structuredData || {
                             "@context": "https://schema.org",
                             "@type": "Organization",
-                            "name": "Evergreen Medicine",
-                            "url": window.location.origin,
-                            "logo": `${window.location.origin}/logo.png`,
+                            "name": "Evergreen Pharma",
+                            "url": "https://evergreenpharma.us",
+                            "logo": "https://evergreenpharma.us/logo.png",
                             "sameAs": []
                         }
                     )}

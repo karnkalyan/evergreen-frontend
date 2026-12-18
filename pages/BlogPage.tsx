@@ -79,8 +79,8 @@ const BlogPage: React.FC = () => {
   return (
     <div>
       <Helmet>
-        <title>Health & Wellness Blog | Evergreen Medicine</title>
-        <meta name="description" content="Read expert health advice, medical guides, and wellness tips on Evergreen Medicine blog." />
+        <title>Health & Wellness Blog | Evergreen Pharma</title>
+        <meta name="description" content="Read expert health advice, medical guides, and wellness tips on the Evergreen Pharma blog." />
         <link rel="canonical" href={getCanonicalUrl('/blog')} />
       </Helmet>
       <section className="bg-slate-100 py-16">

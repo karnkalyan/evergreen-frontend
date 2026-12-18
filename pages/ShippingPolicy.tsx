@@ -44,8 +44,8 @@ const ShippingPolicyPage: React.FC = () => {
   return (
     <div className="bg-white">
       <Helmet>
-        <title>Shipping Policy | Evergreen Medicine</title>
-        <meta name="description" content="Learn about order processing times, shipping rates, and delivery options at Evergreen Medicine." />
+        <title>Shipping Policy | Evergreen Pharma</title>
+        <meta name="description" content="Learn about order processing times, shipping rates, and delivery options at Evergreen Pharma." />
         <link rel="canonical" href={getCanonicalUrl('/shipping-policy')} />
       </Helmet>
       {/* HERO */}

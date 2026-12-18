@@ -252,7 +252,7 @@ const GeneralSettings: React.FC = () => {
         setFormData(prev => ({
           ...prev,
           // General
-          siteTitle: settingsData.siteTitle || 'Evergreen Medicine',
+          siteTitle: settingsData.siteTitle || 'Evergreen Pharma',
           siteDescription: settingsData.siteDescription || 'Your trusted partner for health and wellness',
           siteUrl: settingsData.siteUrl || '',
           siteKeywords: settingsData.siteKeywords || '',
@@ -261,7 +261,7 @@ const GeneralSettings: React.FC = () => {
           
           // Header
           headerLogo: settingsData.headerLogo || '',
-          headerLogoAlt: settingsData.headerLogoAlt || 'Evergreen Medicine',
+          headerLogoAlt: settingsData.headerLogoAlt || 'Evergreen Pharma',
           headerCtaText: settingsData.headerCtaText || 'Upload Prescription',
           headerCtaLink: settingsData.headerCtaLink || '/account/prescriptions',
           headerNavigation: settingsData.headerNavigation || [
@@ -276,9 +276,9 @@ const GeneralSettings: React.FC = () => {
           
           // Footer
           footerLogo: settingsData.footerLogo || '',
-          footerLogoAlt: settingsData.footerLogoAlt || 'Evergreen Medicine',
+          footerLogoAlt: settingsData.footerLogoAlt || 'Evergreen Pharma',
           footerDescription: settingsData.footerDescription || 'Your trusted partner for health and wellness. Delivering genuine medicines and healthcare products to your doorstep.',
-          footerCopyrightText: settingsData.footerCopyrightText || `© ${new Date().getFullYear()} Evergreen Medicine. All Rights Reserved.`,
+          footerCopyrightText: settingsData.footerCopyrightText || `© ${new Date().getFullYear()} Evergreen Pharma. All Rights Reserved.`,
           footerContactInfo: settingsData.footerContactInfo || {
             address: '123 Health St, Wellness City, CA 90210, USA',
             email: 'support@evergreenmed.com',

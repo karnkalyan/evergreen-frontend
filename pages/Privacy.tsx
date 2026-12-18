@@ -59,8 +59,8 @@ const PrivacyPolicyPage: React.FC = () => {
   return (
     <div className="bg-white">
       <Helmet>
-        <title>Privacy Policy | Evergreen Medicine</title>
-        <meta name="description" content="Learn how Evergreen Medicine protects your personal health information and privacy." />
+        <title>Privacy Policy | Evergreen Pharma</title>
+        <meta name="description" content="Learn how Evergreen Pharma protects your personal health information and privacy." />
         <link rel="canonical" href={getCanonicalUrl('/privacy-policy')} />
       </Helmet>
       {/* ================= HERO ================= */}

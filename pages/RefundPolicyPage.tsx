@@ -62,8 +62,8 @@ const RefundPolicyPage: React.FC = () => {
   return (
     <div className="bg-white">
       <Helmet>
-        <title>Refund & Return Policy | Evergreen Medicine</title>
-        <meta name="description" content="Read Evergreen Medicine's refund, cancellation, and product return policy." />
+        <title>Refund & Return Policy | Evergreen Pharma</title>
+        <meta name="description" content="Read Evergreen Pharma's refund, cancellation, and product return policy." />
         <link rel="canonical" href={getCanonicalUrl('/refund-policy')} />
       </Helmet>
       {/* ================= HERO ================= */}

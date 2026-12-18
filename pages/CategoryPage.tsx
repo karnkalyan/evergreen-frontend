@@ -397,8 +397,8 @@ const CategoryPage: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>{seoData?.metaTitle || `${pageTitle} - Evergreen Medicine`}</title>
-        <meta name="description" content={seoData?.metaDescription || `Shop ${pageTitle} at Evergreen Medicine. Find quality medicines and health products with fast delivery.`} />
+        <title>{seoData?.metaTitle || `${pageTitle} - Evergreen Pharma`}</title>
+        <meta name="description" content={seoData?.metaDescription || `Shop ${pageTitle} at Evergreen Pharma. Find quality medicines and health products with fast delivery.`} />
         <link rel="canonical" href={getCanonicalUrl(`/category/${slug || 'all'}`, seoData?.canonicalUrl)} />
         {seoData?.ogTitle && <meta property="og:title" content={seoData.ogTitle} />}
         {seoData?.ogDescription && <meta property="og:description" content={seoData.ogDescription} />}

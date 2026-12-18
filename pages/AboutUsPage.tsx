@@ -48,8 +48,8 @@ const AboutUsPage: React.FC = () => {
   return (
     <div>
       <Helmet>
-        <title>{aboutUsData.title} | Evergreen Medicine</title>
-        <meta name="description" content={aboutUsData.subtitle || 'Learn more about Evergreen Medicine, our mission, vision, and healthcare commitment.'} />
+        <title>{aboutUsData.title} | Evergreen Pharma</title>
+        <meta name="description" content={aboutUsData.subtitle || 'Learn more about Evergreen Pharma, our mission, vision, and healthcare commitment.'} />
         <link rel="canonical" href={getCanonicalUrl('/about')} />
       </Helmet>
       <section className="bg-primary-gradient text-white py-20">
@@ -82,7 +82,7 @@ const AboutUsPage: React.FC = () => {
               {aboutUsData.image ? (
                 <img 
                   src={aboutUsData.image} 
-                  alt="About Evergreen Medicine" 
+                  alt="About Evergreen Pharma" 
                   className="rounded-2xl shadow-soft-lg w-full h-auto" 
                 />
               ) : (
